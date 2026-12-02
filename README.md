@@ -33,3 +33,16 @@ python -m http.server 8000 --directory dist
 - 차량 도로망: [Geofabrik South Korea](https://download.geofabrik.de/asia/south-korea.html). © OpenStreetMap contributors, ODbL.
 - 산업단지: `data/DAM_DAN/` 제공 데이터.
 - 시도 경계: [southkorea/southkorea-maps](https://github.com/southkorea/southkorea-maps), KOSTAT 2018. 이용 조건은 `data/boundaries/LICENSE.md`를 참고하세요.
+
+## 최신 POI 주성분분석-2
+
+`pca2.html`은 `..\zoning\indcluster data\POI`의 시도별 최신 POI Shapefile 16개를 사용합니다. `poi_cl_dc` 분류코드와 `poi_nm` 명칭을 바탕으로 요청된 28개 시설 유형을 구분하고, 기존과 같은 산업단지별 20km 차량도로망 POI 개수로 2단계 PCA를 수행합니다. 백화점은 주요 백화점 체인명, 어린이 놀이터는 공원·장소·건물 코드와 명칭을 함께 확인합니다. 보건소는 공중보건의료업 코드(203158000000)로 구분합니다.
+
+```powershell
+py -3.11 scripts\build_pca2_counts.py --poi-root "..\zoning\indcluster data\POI" --osm-pbf "$env:LOCALAPPDATA\Temp\south-korea-latest.osm.pbf"
+py -3.11 scripts\build_pca2.py
+Copy-Item pca2.html dist\pca2.html -Force
+Copy-Item index.html dist\index.html -Force
+```
+
+결과는 `dist/data/pca2-facility-counts.json`과 `dist/data/pca2-results.json`에 저장합니다.

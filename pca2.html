@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="최신 POI 자료를 이용한 2단계 주성분분석과 산업단지별 시설점수">
+  <title>주성분분석-2 | 산업단지 시설분석</title>
+  <style>
+    :root{font-family:Inter,"Noto Sans KR",system-ui,sans-serif;color:#182326;background:#f4f7f6}*{box-sizing:border-box}body{margin:0;min-height:100vh}.top{padding:24px clamp(20px,5vw,64px) 19px;background:#fff;border-bottom:1px solid #dfe7e5}.eyebrow{font-size:12px;font-weight:750;letter-spacing:.14em;color:#617570}.title{margin:8px 0 5px;font-size:clamp(25px,4vw,37px);letter-spacing:-.04em}.subtitle{color:#63726f;margin:0;font-size:15px;line-height:1.6}.main{max-width:1500px;margin:auto;padding:20px clamp(12px,3vw,38px) 50px}.nav{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid #d8e2df;margin-bottom:18px}.nav a{display:inline-block;padding:12px 17px;color:#667571;text-decoration:none;font-weight:700;border-bottom:3px solid transparent}.nav a.active{color:#145967;border-color:#187c8b}.card{background:#fff;margin:15px 0;padding:22px clamp(16px,3vw,28px);border:1px solid #e0e8e5;border-radius:15px;box-shadow:0 8px 26px #223b3508}.card h2{font-size:20px;letter-spacing:-.025em;margin:0 0 5px}.card h3{font-size:17px;margin:24px 0 8px}.note{color:#697975;font-size:13px;line-height:1.7}.summary{background:#f4f8f7;border-radius:11px;padding:15px 17px;color:#435651;font-size:14px;line-height:1.8;margin-top:15px}.summary strong{color:#145967}.metrics{display:grid;grid-template-columns:repeat(4,minmax(140px,1fr));gap:10px;margin-top:14px}.metric{border:1px solid #e7eeeb;background:#fbfdfc;border-radius:10px;padding:13px 15px}.metric-label{font-size:12px;color:#6e7c78}.metric-value{font-size:22px;font-weight:800;letter-spacing:-.03em;color:#145967;margin-top:4px}.table-wrap{overflow:auto;margin-top:11px}table{border-collapse:collapse;width:100%;min-width:650px;text-align:left}th,td{padding:10px 11px;border-bottom:1px solid #edf1ef;font-size:13px;vertical-align:top}th{color:#63726f;background:#f7faf9;font-size:12px;font-weight:750;white-space:nowrap}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}td.num{font-weight:650}.variance{max-width:780px;min-width:600px}.matrix{min-width:1400px}.score-search{width:min(100%,380px);padding:9px 12px;border:1px solid #d7e1dd;border-radius:9px;background:#fbfdfc;font:inherit}.score-scroll{max-height:520px;overflow:auto;border:1px solid #edf1ef;border-radius:8px;margin-top:11px}.score-scroll thead th{position:sticky;top:0;z-index:1}.score-count{margin:9px 0 0;color:#697975;font-size:13px}.foot{color:#73817d;font-size:12px;line-height:1.75}.loading{color:#71807c;padding:18px 0}.pill{display:inline-block;padding:3px 8px;background:#eef5f3;border-radius:999px;color:#376358;font-size:11px;font-weight:700;white-space:nowrap}.unclassified{color:#8c6254}.group-members{max-width:520px;line-height:1.7}.empty{text-align:center;color:#7a8884;padding:20px}.table-total th{background:#f1f6f4}@media(max-width:760px){.metrics{grid-template-columns:repeat(2,minmax(120px,1fr))}.card{padding:17px 12px}.nav a{padding:11px 10px;font-size:14px}th,td{padding:9px 8px}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="eyebrow">INDUSTRIAL PARKS · SOUTH KOREA</div>
+    <h1 class="title">주성분분석-2</h1>
+    <p class="subtitle">최신 POI 자료에서 시설 유형을 1단계 PCA로 묶고, 통합 유형을 2단계 PCA로 요약한 산업단지별 시설점수입니다.</p>
+  </header>
+  <main class="main">
+    <nav class="nav" aria-label="분석 페이지">
+      <a href="./index.html">지도 · 2015시설개수점수 · 기존 주성분분석</a>
+      <a class="active" href="./pca2.html" aria-current="page">주성분분석-2</a>
+    </nav>
+    <section class="card">
+      <h2>최신 POI 자료 분석 요약</h2>
+      <p class="note">지정한 최신 POI 폴더의 16개 시도별 자료를 사용했습니다. POI 점을 지도에 그리지 않고 산업단지별 집계값만 표시합니다.</p>
+      <div id="summary" class="summary"><span class="loading">분석 요약을 불러오는 중입니다.</span></div>
+      <div id="metrics" class="metrics"></div>
+    </section>
+    <section class="card">
+      <h2>1단계 · 시설 종류를 PCA 유형으로 통합</h2>
+      <p class="note">시설별 20km 도로망 개수를 log(1+x) 변환·표준화한 뒤, 누적 설명분산 80%까지 남긴 주성분을 Varimax 회전했습니다. 각 시설은 절대 회전 적재량이 가장 큰 성분에 배정했습니다. PCA에서 제외된 유형도 원자료 식별 건수와 사유를 함께 표시합니다.</p>
+      <h3>시설별 통합 유형 판정</h3>
+      <div class="table-wrap"><table><thead><tr><th>시설분류</th><th>시설 종류</th><th>생활권</th><th class="num">원자료 POI</th><th>PCA 통합 유형</th><th class="num">회전 적재량</th><th>자료 처리</th><th>분류 근거</th></tr></thead><tbody id="grouping-body"></tbody></table></div>
+      <h3>1단계 설명분산</h3>
+      <div class="table-wrap"><table class="variance"><thead><tr><th>성분</th><th class="num">고유값</th><th class="num">설명분산 (%)</th><th class="num">누적설명분산 (%)</th></tr></thead><tbody id="first-variance-body"></tbody><tfoot id="first-variance-foot" class="table-total"></tfoot></table></div>
+      <h3>1단계 시설분류별 성분행렬</h3>
+      <div class="table-wrap"><table class="matrix"><thead id="first-matrix-head"></thead><tbody id="first-matrix-body"></tbody></table></div>
+    </section>
+    <section class="card">
+      <h2>2단계 · PCA 통합 유형으로 산업단지 점수 산출</h2>
+      <p class="note">1단계 유형별 POI 개수를 다시 PCA에 투입했습니다. 누적 설명분산 80%까지의 성분점수를 해당 성분의 고유값 비율로 가중합하고, 총 시설 개수와 같은 방향이 되도록 부호를 정한 뒤 산업단지 간 0–100으로 환산했습니다.</p>
+      <h3>2단계 설명분산과 점수 가중치</h3>
+      <div class="table-wrap"><table class="variance"><thead><tr><th>성분</th><th class="num">고유값</th><th class="num">설명분산 (%)</th><th class="num">지표 가중치 (%)</th><th class="num">누적설명분산 (%)</th></tr></thead><tbody id="second-variance-body"></tbody><tfoot id="second-variance-foot" class="table-total"></tfoot></table></div>
+      <h3>2단계 PCA 통합 시설분류별 성분행렬</h3>
+      <div class="table-wrap"><table class="matrix"><thead id="second-matrix-head"></thead><tbody id="second-matrix-body"></tbody></table></div>
+      <h3>산업단지별 주성분 시설점수</h3>
+      <input id="score-search" class="score-search" type="search" placeholder="산업단지명 검색" aria-label="산업단지명 검색">
+      <div id="score-count" class="score-count"></div>
+      <div class="score-scroll"><table><thead><tr><th>순위</th><th>산업단지</th><th class="num">주성분 시설점수</th></tr></thead><tbody id="score-body"></tbody></table></div>
+    </section>
+    <p class="foot">자료 범위: 제공된 `zoning/indcluster data/POI` 폴더의 16개 지역 POI Shapefile. 최신 분류체계의 `poi_cl_dc` 및 `poi_nm`을 기준으로 시설을 구분했습니다. 백화점은 주요 체인명이 포함된 POI 명칭을, 어린이 놀이터는 공원·장소·건물 코드와 놀이터 명칭을 함께 확인했습니다. 보건소는 공중보건의료업 코드(203158000000)로 구분했습니다. 생활권은 원래 제시한 분류를 설명하는 값이며 별도 반경이 없어 기존 방식과 같은 20km 차량도로망 집계를 사용했습니다. 도로망은 Geofabrik 최신 OSM 차량도로 자료이며 거리 집계에만 이용했습니다. PCA 점수는 데이터 내 시설분포를 요약한 상대 지표로, 시설의 사회적 중요도 점수는 아닙니다.</p>
+  </main>
+  <script>
+    const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const fmt=n=>Number(n||0).toLocaleString('ko-KR');
+    function renderVariance(prefix,stage,second=false){
+      const body=document.getElementById(`${prefix}-variance-body`),foot=document.getElementById(`${prefix}-variance-foot`);
+      body.innerHTML=stage.variance.map(v=>`<tr><td>${esc(v.component)}</td><td class="num">${Number(v.eigenvalue).toFixed(4)}</td><td class="num">${Number(v.explained_pct).toFixed(2)}%</td>${second?`<td class="num">${Number(v.index_weight_pct||0).toFixed(2)}%</td>`:''}<td class="num">${Number(v.cumulative_pct).toFixed(2)}%</td></tr>`).join('');
+      foot.innerHTML=`<tr><th>총분산 / 전체</th><td class="num">${Number(stage.total_variance).toFixed(4)}</td><td class="num">100.00%</td>${second?'<td class="num">100.00%</td>':''}<td class="num">100.00%</td></tr>`;
+    }
+    function renderMatrix(prefix,stage,first=false){
+      const components=stage.variance.map(row=>row.component);
+      document.getElementById(`${prefix}-matrix-head`).innerHTML=`<tr><th>시설분류</th><th>시설 종류</th>${first?'<th>생활권</th><th>PCA 통합 유형</th>':''}${components.map(c=>`<th class="num">${esc(c)}</th>`).join('')}</tr>`;
+      document.getElementById(`${prefix}-matrix-body`).innerHTML=stage.matrix.map(row=>`<tr><td>${esc(row.category)}</td><td>${esc(row.name)}</td>${first?`<td>${esc(row.life_sphere||'—')}</td><td>${esc(row.group||row.status)}</td>`:''}${row.loadings.map(v=>`<td class="num">${v===null?'—':Number(v).toFixed(3)}</td>`).join('')}</tr>`).join('');
+    }
+    function render(data){
+      const first=data.first_stage,second=data.second_stage;
+      const firstPct=first.variance[first.retained_components_80pct-1]?.cumulative_pct||0;
+      const secondPct=second.variance[second.retained_components_80pct-1]?.cumulative_pct||0;
+      const interpretation=data.groups.length===1?`1단계 PC1이 시설 개수 변동의 ${Number(firstPct).toFixed(2)}%를 설명해 80% 기준에 도달했습니다. 따라서 28개 시설은 하나의 통합 유형으로 묶였고, 2단계도 단일 유형의 PC1로 점수를 계산했습니다.`:`1단계에서 ${data.groups.length}개 통합 유형을 얻었으며, 이 유형들을 2단계 PCA에 다시 투입했습니다.`;
+      document.getElementById('summary').innerHTML=`입력 <strong>${esc(data.source.poi_root)}</strong> · 지역 파일 ${Number(data.source.poi_file_count).toLocaleString('ko-KR')}개 · 분류된 POI ${fmt(data.source.poi_rows)}건<br>산업단지 ${fmt(data.n_parks)}곳 · 요청 시설 ${data.n_requested_facilities}종 중 PCA 투입 ${data.n_active_facilities}종 · 1단계 통합 유형 ${data.groups.length}개<br>1단계 총분산 <strong>${Number(first.total_variance).toFixed(2)}</strong>, PC1–PC${first.retained_components_80pct} 누적 설명분산 ${Number(firstPct).toFixed(2)}% · 2단계 총분산 <strong>${Number(second.total_variance).toFixed(2)}</strong>, PC1–PC${second.retained_components_80pct} 누적 설명분산 ${Number(secondPct).toFixed(2)}%<br>POI 자료 선택 건의 날짜 범위 ${esc(data.source.poi_selected_date_min||'확인 불가')}–${esc(data.source.poi_selected_date_max||'확인 불가')} · 중복 ID 제거 ${fmt(data.source.duplicate_nf_id_rows_removed)}건<br><strong>이번 결과 해석:</strong> ${esc(interpretation)}`;
+      document.getElementById('metrics').innerHTML=[['PCA 투입 시설',`${data.n_active_facilities}/${data.n_requested_facilities}`],['1단계 통합 유형',data.groups.length],['산업단지',fmt(data.n_parks)],['20km 도로망 집계',`${Number(data.source.distance_m/1000).toFixed(0)} km`]].map(([a,b])=>`<div class="metric"><div class="metric-label">${esc(a)}</div><div class="metric-value">${esc(b)}</div></div>`).join('');
+      document.getElementById('grouping-body').innerHTML=first.matrix.map(row=>`<tr><td>${esc(row.category)}</td><td>${esc(row.name)}</td><td>${esc(row.life_sphere||'—')}</td><td class="num">${fmt(row.source_rows)}</td><td>${row.group?`<span class="pill">${esc(row.group)}</span>`:`<span class="unclassified">${esc(row.status)}</span>`}</td><td class="num">${row.group_loading===null?'—':Number(row.group_loading).toFixed(3)}</td><td>${esc(row.status)}</td><td>${esc(row.source_note||'')}</td></tr>`).join('');
+      renderVariance('first',first);renderMatrix('first',first,true);renderVariance('second',second,true);renderMatrix('second',second,false);
+      const search=document.getElementById('score-search'),body=document.getElementById('score-body'),count=document.getElementById('score-count');
+      const draw=()=>{const q=search.value.trim().toLocaleLowerCase('ko-KR');const rows=second.park_scores.filter(row=>!q||row.name.toLocaleLowerCase('ko-KR').includes(q));count.textContent=`${fmt(rows.length)}개 산업단지 표시`;body.innerHTML=rows.map(row=>`<tr><td class="num">${row.rank}</td><td>${esc(row.name)}</td><td class="num">${Number(row.score).toFixed(2)}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">검색 결과가 없습니다.</td></tr>';};
+      search.addEventListener('input',draw);draw();
+    }
+    fetch('./data/pca2-results.json').then(r=>{if(!r.ok)throw Error('PCA 결과 요청에 실패했습니다.');return r.json()}).then(render).catch(error=>{document.getElementById('summary').textContent='주성분분석 결과를 불러오지 못했습니다.';console.error(error)});
+  </script>
+</body>
+</html>
