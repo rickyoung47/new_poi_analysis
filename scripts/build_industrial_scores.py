@@ -16,6 +16,7 @@ from pyrosm import OSM
 from scipy.spatial import cKDTree
 from shapely.geometry import Point
 from build_park_geojson import write_park_geojson
+from build_pca import main as build_pca_results
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "dist" / "data"
@@ -163,6 +164,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "facility-scores.json").write_text(json.dumps({"facilities": [{"id": k, "category": c, "name": n} for k,c,n,_ in FACILITIES], "parks": scores, "distance_m": 20000, "network": "OSM driving"}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     write_park_geojson()
+    build_pca_results()
     stale_points = OUT / "poi-points.json"
     if stale_points.exists():
         stale_points.unlink()
