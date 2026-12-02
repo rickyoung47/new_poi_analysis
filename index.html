@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="대한민국 전국 OSM POI 시설 분포 지도">
+  <title>대한민국 POI 시설 지도</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <style>
+    :root{font-family:Inter,"Noto Sans KR",system-ui,sans-serif;color:#182326;background:#f4f7f6}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;grid-template-rows:auto 1fr auto}.top{padding:24px clamp(20px,5vw,64px) 18px;background:#fff;border-bottom:1px solid #dfe7e5}.eyebrow{font-size:12px;font-weight:700;letter-spacing:.16em;color:#627572}.title{margin:8px 0 5px;font-size:clamp(25px,4vw,38px);letter-spacing:-.04em}.subtitle{color:#63726f;margin:0;font-size:15px}.map-wrap{padding:20px clamp(12px,3vw,38px);position:relative;min-height:470px}.map-card{height:calc(100vh - 186px);min-height:470px;max-height:900px;border-radius:18px;overflow:hidden;border:1px solid #dce5e2;box-shadow:0 14px 40px #223b3512;background:#e8efec}#map{height:100%;width:100%;background:#edf3f0}.info{position:absolute;z-index:500;left:clamp(24px,4.5vw,58px);top:40px;background:#fff;padding:14px 17px;border:1px solid #e2e8e6;border-radius:12px;box-shadow:0 8px 24px #203a3217;min-width:160px}.count{font-weight:750;font-size:22px;letter-spacing:-.03em}.caption{margin-top:2px;color:#6c7a77;font-size:13px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e32e36;margin-right:7px;box-shadow:0 0 0 3px #e32e3622}footer{padding:0 24px 17px;text-align:center;font-size:12px;color:#71807d}@media(max-width:600px){.top{padding-top:18px}.map-wrap{padding:12px;min-height:calc(100vh - 150px)}.map-card{height:calc(100vh - 160px);min-height:500px;border-radius:13px}.info{left:22px;top:23px;padding:11px 13px}.count{font-size:19px}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="eyebrow">OPENSTREETMAP · SOUTH KOREA</div><h1 class="title">대한민국 POI 시설 지도</h1><p class="subtitle">전국 시설 위치와 시도 경계를 한눈에 확인하세요.</p></header>
+  <main class="map-wrap"><div class="map-card"><div id="map" aria-label="대한민국 POI 분포 지도"></div></div><aside class="info"><div class="count"><span class="dot"></span><span id="count">불러오는 중</span></div><div class="caption">POI 시설 · 빨간 점</div></aside></main>
+  <footer>POI 데이터: © OpenStreetMap contributors · 경계 데이터: South Korea Maps (KOSTAT 2018)</footer>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    const map=L.map('map',{zoomControl:true,preferCanvas:true,scrollWheelZoom:true}).setView([36.15,127.9],7);
+    const canvas=L.canvas({padding:0.5});
+    Promise.all([fetch('./data/provinces.geo.json').then(r=>{if(!r.ok)throw Error('경계 데이터를 불러오지 못했습니다.');return r.json()}),fetch('./data/poi-points.json').then(r=>{if(!r.ok)throw Error('POI 데이터를 불러오지 못했습니다.');return r.json()})]).then(([provinces,points])=>{
+      const provinceLayer=L.geoJSON(provinces,{style:{color:'#70817d',weight:1.2,opacity:.9,fillColor:'#f9fbfa',fillOpacity:.78},interactive:false}).addTo(map);
+      points.forEach(([lon,lat])=>L.circleMarker([lat,lon],{renderer:canvas,radius:2.2,stroke:false,fillColor:'#e32936',fillOpacity:.74,interactive:false}).addTo(map));
+      map.fitBounds(provinceLayer.getBounds(),{padding:[22,22]});document.getElementById('count').textContent=points.length.toLocaleString('ko-KR');
+    }).catch(e=>{document.getElementById('count').textContent='데이터 오류';console.error(e)});
+  </script>
+</body>
+</html>
