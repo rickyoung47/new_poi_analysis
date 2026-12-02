@@ -8,10 +8,11 @@
 
 ```powershell
 ..\.venv\Scripts\python.exe scripts\build_data.py
-python -m http.server 8000 --directory .
+Copy-Item -Force index.html dist\index.html
+python -m http.server 8000 --directory dist
 ```
 
-브라우저에서 `http://localhost:8000`을 엽니다. 정적 배포 전에는 `scripts/build_data.py`로 `dist/data`를 생성하고 `index.html`을 `dist/index.html`로 복사합니다.
+브라우저에서 `http://localhost:8000`을 엽니다. 정적 배포 파일은 `dist/`에 생성됩니다.
 
 ## 데이터 출처
 
