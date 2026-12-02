@@ -46,3 +46,21 @@ Copy-Item index.html dist\index.html -Force
 ```
 
 결과는 `dist/data/pca2-facility-counts.json`과 `dist/data/pca2-results.json`에 저장합니다.
+
+## 2015·현재 비교와 산업단지 경계 기준 비교
+
+- `compare.html`은 기존 점 기반 2015 PCA와 최신 POI PCA의 산업단지별 점수를 비교합니다. 국가산업단지 스위치를 켜면 산업단지 원자료의 `DANJI_TYPE=1`만 표시합니다.
+- `compare2.html`은 산업단지 경계선을 100m 간격으로 표본화해 각 표본에서 도로망 거리 20km 이내의 시설을 집계합니다. 이 경계 기준 개수로 2015·최신 자료 각각에 1·2단계 PCA를 다시 적합하고, 산단별 점수 차이를 표시합니다.
+- `national.html`은 국가산업단지 65곳만 PCA 관측치로 사용해 2015·최신 자료의 1·2단계 분석을 각각 적합하고, 성분행렬·분산·산단별 점수 비교를 보여줍니다.
+- 비교 표의 차이는 `2015 점수 − 최신 점수`입니다. 두 시기 점수는 각각 독립적으로 0–100 정규화한 상대 지표이므로 차이는 원시 POI 건수의 증감이 아닙니다.
+- 경계 표본과 도로 노드 및 POI 노드의 연결거리, 도로망 최단거리를 더해 20km 내 여부를 판정합니다. 도로망은 거리 계산용이며 POI 분류·개수 데이터는 각 시기의 지정 POI 파일을 사용합니다.
+
+경계 거리 점수와 페이지 자료를 다시 생성하려면 다음을 실행합니다.
+
+```powershell
+py -3.11 scripts\build_boundary_counts.py --poi-root "..\zoning\indcluster data\POI" --osm-pbf "$env:LOCALAPPDATA\Temp\south-korea-latest.osm.pbf"
+py -3.11 scripts\build_boundary_pca.py --input dist\data\pca-boundary-facility-counts.json --output dist\data\pca-boundary-results.json
+py -3.11 scripts\build_boundary_pca.py --input dist\data\pca2-boundary-facility-counts.json --output dist\data\pca2-boundary-results.json
+py -3.11 scripts\build_boundary_pca.py --input dist\data\pca-boundary-facility-counts.json --output dist\data\national-pca-boundary-results.json --park-type 1
+py -3.11 scripts\build_boundary_pca.py --input dist\data\pca2-boundary-facility-counts.json --output dist\data\national-pca2-boundary-results.json --park-type 1
+```

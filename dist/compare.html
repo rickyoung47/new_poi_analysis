@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="2015 POI와 최신 POI 주성분 시설점수 비교">
+  <title>2015-현재 | 산업단지 점수 비교</title>
+  <style>
+    :root{font-family:Inter,"Noto Sans KR",system-ui,sans-serif;color:#182326;background:#f4f7f6}*{box-sizing:border-box}body{margin:0;min-height:100vh}.top{padding:24px clamp(20px,5vw,64px) 18px;background:#fff;border-bottom:1px solid #dfe7e5}.eyebrow{font-size:12px;font-weight:750;letter-spacing:.14em;color:#617570}.title{margin:8px 0 5px;font-size:clamp(25px,4vw,37px);letter-spacing:-.04em}.subtitle{color:#63726f;margin:0;font-size:15px;line-height:1.65}.main{max-width:1420px;margin:auto;padding:20px clamp(12px,3vw,38px) 50px}.nav{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #d8e2df;margin-bottom:18px}.nav a{padding:11px 14px;color:#667571;text-decoration:none;font-weight:700;border-bottom:3px solid transparent}.nav a.active{color:#145967;border-color:#187c8b}.card{background:#fff;margin:15px 0;padding:22px clamp(16px,3vw,28px);border:1px solid #e0e8e5;border-radius:15px;box-shadow:0 8px 26px #223b3508}.card h2{font-size:20px;margin:0 0 7px}.note{color:#697975;font-size:13px;line-height:1.75}.summary{background:#f4f8f7;border-radius:11px;padding:15px 17px;color:#435651;font-size:14px;line-height:1.8}.summary strong{color:#145967}.controls{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:16px 0}.switch{display:inline-flex;align-items:center;gap:10px;font-weight:700;color:#36514b;cursor:pointer}.switch input{position:absolute;opacity:0;width:1px;height:1px}.track{width:46px;height:26px;border-radius:99px;background:#c7d1cd;position:relative;transition:.18s}.track:after{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;box-shadow:0 1px 4px #0002;transition:.18s}.switch input:checked+.track{background:#187c8b}.switch input:checked+.track:after{transform:translateX(20px)}.switch input:focus-visible+.track{outline:3px solid #82c5cf;outline-offset:2px}.search{width:min(100%,360px);padding:9px 12px;border:1px solid #d7e1dd;border-radius:9px;background:#fbfdfc;font:inherit}.table-wrap{overflow:auto;border:1px solid #edf1ef;border-radius:9px}.count{margin:0 0 9px;color:#697975;font-size:13px}table{border-collapse:collapse;width:100%;min-width:700px;text-align:left}th,td{padding:11px 12px;border-bottom:1px solid #edf1ef;font-size:14px}th{color:#63726f;background:#f7faf9;font-size:12px;font-weight:750;white-space:nowrap;position:sticky;top:0}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}td.num{font-weight:650}.delta.down{color:#9b4d37}.delta.up{color:#18745d}.delta.flat{color:#63726f}.empty{text-align:center;color:#788681;padding:22px}.foot{color:#73817d;font-size:12px;line-height:1.75;margin-top:18px}@media(max-width:640px){.card{padding:17px 12px}.nav a{padding:10px 8px;font-size:13px}th,td{padding:9px 8px}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="eyebrow">INDUSTRIAL PARKS · SOUTH KOREA</div><h1 class="title">2015-현재</h1><p class="subtitle">기존 점 기준 분석의 2015 POI 주성분 시설점수와 최신 POI 주성분 시설점수 변화를 비교합니다.</p></header>
+  <main class="main">
+    <nav class="nav" aria-label="분석 페이지">
+      <a href="./index.html">기존 지도</a><a href="./pca2.html">주성분분석-2</a><a class="active" href="./compare.html" aria-current="page">2015-현재</a><a href="./compare2.html">비교2</a><a href="./national.html">국가산업단지</a>
+    </nav>
+    <section class="card">
+      <h2>산업단지별 주성분 시설점수 차이</h2>
+      <div id="summary" class="summary">2015·최신 분석 결과를 불러오는 중입니다.</div>
+      <div class="controls">
+        <label class="switch"><input id="national-toggle" type="checkbox"><span class="track" aria-hidden="true"></span><span>국가산업단지만 보기</span></label>
+        <input id="search" class="search" type="search" placeholder="산업단지명 검색" aria-label="산업단지명 검색">
+      </div>
+      <div id="count" class="count"></div>
+      <div class="table-wrap"><table><thead><tr><th>순위</th><th>산업단지</th><th class="num">2015 점수</th><th class="num">최신 점수</th><th class="num">차이 (2015 − 최신)</th></tr></thead><tbody id="body"></tbody></table></div>
+      <p class="foot">차이값은 2015 점수에서 최신 점수를 뺀 값입니다. 두 점수는 각 시기의 전체 산업단지를 기준으로 별도 PCA를 적용하고 0–100으로 정규화했기 때문에, 절대 시설 수의 차이가 아니라 각 시기 지표에서의 상대 점수 변화입니다. 이 페이지는 기존 `주성분분석`과 `주성분분석-2`의 대표점 기반 20km 네트워크 집계 결과를 사용합니다.</p>
+    </section>
+  </main>
+  <script src="./analysis-report.js"></script>
+  <script>
+    const $=id=>document.getElementById(id);let oldData,latestData,parkTypes;
+    function draw(){if(!oldData||!latestData)return;const rows=window.pcaScoreRows(oldData,latestData,parkTypes,$('national-toggle').checked);const q=$('search').value.trim().toLocaleLowerCase('ko-KR');const filtered=rows.filter(row=>!q||row.name.toLocaleLowerCase('ko-KR').includes(q));$('count').textContent=`${filtered.length.toLocaleString('ko-KR')}개 산업단지 표시 · 국가산업단지 ${[...parkTypes.values()].filter(type=>String(type)==='1').length}곳`;$('body').innerHTML=filtered.map((row,i)=>`<tr><td class="num">${i+1}</td><td>${String(row.name).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</td><td class="num">${row.old_score.toFixed(2)}</td><td class="num">${row.latest_score.toFixed(2)}</td><td class="num delta ${row.delta>0?'down':row.delta<0?'up':'flat'}">${row.delta>0?'+':''}${row.delta.toFixed(2)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">검색 결과가 없습니다.</td></tr>';}
+    Promise.all([fetch('./data/pca-results.json').then(r=>r.json()),fetch('./data/pca2-results.json').then(r=>r.json()),fetch('./data/industrial-parks.geo.json').then(r=>r.json())]).then(([a,b,geo])=>{oldData=a;latestData=b;parkTypes=new Map(geo.features.map(f=>[String(f.properties.id),String(f.properties.type||'')]));$('summary').innerHTML=`2015 점수 ${a.n_parks.toLocaleString('ko-KR')}곳 · 최신 점수 ${b.n_parks.toLocaleString('ko-KR')}곳 · ID가 일치하는 산업단지 기준으로 비교<br>차이 공식: <strong>2015 시설점수 − 최신 시설점수</strong>`;draw();}).catch(error=>{$('summary').textContent='비교 자료를 불러오지 못했습니다.';console.error(error)});
+    $('national-toggle').addEventListener('change',draw);$('search').addEventListener('input',draw);
+  </script>
+</body>
+</html>
