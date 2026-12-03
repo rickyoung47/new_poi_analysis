@@ -66,3 +66,17 @@ py -3.11 scripts\build_boundary_pca.py --input dist\data\pca-boundary-facility-c
 py -3.11 scripts\build_national_osm_boundary_counts.py --osm-pbf "$env:LOCALAPPDATA\Temp\south-korea-latest.osm.pbf"
 py -3.11 scripts\build_boundary_pca.py --input dist\data\national-pca2-boundary-facility-counts.json --output dist\data\national-pca2-boundary-results.json --park-type 1
 ```
+
+
+## 국가산업단지-연속수치 PCA
+
+“정주시설분류.xlsx”의 시설분류를 13개 연속수치도 시설분류로 대응해 연도별 국가산업단지 65곳의 시설수를 산출하고, 기존과 같은 2단계 PCA를 적합합니다.
+
+각 연도 원자료를 읽고 결과 JSON을 생성하려면 Python 3와 7-Zip으로 아래 명령을 순서대로 실행합니다.
+
+```powershell
+python scripts\build_national_continuous_counts.py
+python scripts\build_national_continuous_pca.py
+```
+
+집계는 산업단지 경계 바깥의 직선거리 20km 범위를 쓰고 경계 안 시설은 제외합니다. 시설수 집계 범위는 기존 실제 차량 도로망 최단거리와 달라서, 페이지에서 구분해 표시합니다. 파일은 `dist/data/national-continuous-{year}-counts.json`과 `dist/data/national-continuous-{year}-results.json`에 저장됩니다.

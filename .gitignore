@@ -2,3 +2,11 @@
 __pycache__/
 *.py[cod]
 .wrangler/
+
+# Local source datasets; only the generated, compact analysis outputs are deployed.
+/data/2016이후 산단 목록.xlsx
+/data/poi-osm/a/
+/data/연속수치-2015/
+/data/연속수치-2024/
+/data/정주시설분류.xlsx
+/국가산업단지_시설유형별_집계개수.csv
