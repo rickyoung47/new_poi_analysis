@@ -22,6 +22,7 @@
     const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     Promise.all([fetch('./data/national-pca-boundary-results.json').then(r=>r.json()),fetch('./data/national-pca2-boundary-results.json').then(r=>r.json())]).then(([a,b])=>{
       const as=a.second_stage.park_scores,bs=b.second_stage.park_scores;document.getElementById('summary').innerHTML=`선택 기준 <strong>DANJI_TYPE=1</strong> · 국가산업단지 ${a.n_parks}곳<br>2015: PCA 투입 시설 ${a.n_active_facilities}종, 1단계 유형 ${a.groups.length}개 · 최신: PCA 투입 시설 ${b.n_active_facilities}종, 1단계 유형 ${b.groups.length}개<br>각 시기별 PCA를 국가산업단지 집합 안에서 따로 적합 · 경계 네트워크거리 20km`;
+      document.getElementById('summary').innerHTML+=`<br>&#xCD5C;&#xC2E0; POI &#xCD9C;&#xCC98;: <a href="https://download.geofabrik.de/asia/south-korea/">Geofabrik South Korea latest OSM extract</a> (${esc(b.source.osm_extract_date||'')}); © OpenStreetMap contributors, ODbL.`;
       document.getElementById('reports').innerHTML=window.pcaReportHTML('2015 국가산업단지',a)+window.pcaReportHTML('최신 POI 국가산업단지',b);
       const rows=window.pcaScoreRows(a,b,new Map(),false),filter=document.getElementById('exclude-after-2016-parks');
       document.getElementById('diff-count').textContent=`${rows.length}곳 · 차이값 내림차순`;
