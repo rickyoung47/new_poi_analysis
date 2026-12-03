@@ -7,6 +7,9 @@
   <style>
     :root{font-family:Inter,"Noto Sans KR",system-ui,sans-serif;color:#182326;background:#f4f7f6}*{box-sizing:border-box}body{margin:0;min-height:100vh}.top{padding:24px clamp(20px,5vw,64px) 18px;background:#fff;border-bottom:1px solid #dfe7e5}.eyebrow{font-size:12px;font-weight:750;letter-spacing:.14em;color:#617570}.title{margin:8px 0 5px;font-size:clamp(25px,4vw,37px);letter-spacing:-.04em}.subtitle{color:#63726f;margin:0;font-size:15px;line-height:1.65}.main{max-width:1500px;margin:auto;padding:20px clamp(12px,3vw,38px) 50px}.nav{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #d8e2df;margin-bottom:18px}.nav a{padding:11px 14px;color:#667571;text-decoration:none;font-weight:700;border-bottom:3px solid transparent}.nav a.active{color:#145967;border-color:#187c8b}.jump{margin:0 0 16px;padding:13px 16px;background:#eaf4f2;border:1px solid #d2e5e1;border-radius:11px}.jump a{color:#145967;font-weight:750;text-decoration:none}.card{background:#fff;margin:15px 0;padding:22px clamp(16px,3vw,28px);border:1px solid #e0e8e5;border-radius:15px;box-shadow:0 8px 26px #223b3508}.card h2{font-size:20px;margin:0 0 7px}.card h3{font-size:16px;margin:23px 0 8px}.note{color:#697975;font-size:13px;line-height:1.75}.summary{background:#f4f8f7;border-radius:11px;padding:15px 17px;color:#435651;font-size:14px;line-height:1.8}.summary strong{color:#145967}.table-wrap{overflow:auto;border:1px solid #edf1ef;border-radius:9px;margin-top:10px}table{border-collapse:collapse;width:100%;min-width:650px;text-align:left}th,td{padding:10px 11px;border-bottom:1px solid #edf1ef;font-size:13px;vertical-align:top}th{color:#63726f;background:#f7faf9;font-size:12px;font-weight:750;white-space:nowrap}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}td.num{font-weight:650}.variance{max-width:800px;min-width:600px}.matrix{min-width:1350px}.loading{padding:18px;color:#71807c}.empty{text-align:center;color:#788681;padding:22px}.score-table{min-width:520px}.delta.down{color:#9b4d37}.delta.up{color:#18745d}.foot{color:#73817d;font-size:12px;line-height:1.8;margin-top:18px}@media(max-width:640px){.card{padding:17px 12px}.nav a{padding:10px 8px;font-size:13px}th,td{padding:9px 8px}}
   </style>
+  <style>
+    .search-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 12px}.search-row label{font-size:13px;font-weight:750;color:#435651}.search-row input{width:min(100%,360px);padding:10px 12px;border:1px solid #cbd8d4;border-radius:9px;background:#fff;color:#182326;font:inherit}.search-row input:focus{outline:3px solid #d4e8e1;border-color:#38866f}.search-count{font-size:12px;color:#71817c}
+  </style>
 </head>
 <body>
   <header class="top">
@@ -28,17 +31,18 @@
     <div id="reports"><div class="loading">1·2단계 PCA 표를 불러오는 중입니다.</div></div>
     <section class="card" id="score-2015">
       <h2>2015 국가산업단지 시설점수 표</h2>
-      <p class="note">2015년 자료로 적합한 PCA 시설점수를 낮은 점수부터 표시합니다.</p>
+      <p class="note">2015년 자료로 적합한 PCA 시설점수를 높은 점수부터 표시합니다.</p>
       <div class="table-wrap"><table class="score-table"><thead><tr><th>순위</th><th>국가산업단지</th><th class="num">시설점수</th></tr></thead><tbody id="scores-2015"><tr><td class="loading" colspan="3">불러오는 중입니다.</td></tr></tbody></table></div>
     </section>
     <section class="card" id="score-2024">
       <h2>2024 국가산업단지 시설점수 표</h2>
-      <p class="note">2024년 자료로 적합한 PCA 시설점수를 낮은 점수부터 표시합니다.</p>
+      <p class="note">2024년 자료로 적합한 PCA 시설점수를 높은 점수부터 표시합니다.</p>
       <div class="table-wrap"><table class="score-table"><thead><tr><th>순위</th><th>국가산업단지</th><th class="num">시설점수</th></tr></thead><tbody id="scores-2024"><tr><td class="loading" colspan="3">불러오는 중입니다.</td></tr></tbody></table></div>
     </section>
     <section class="card" id="score-diff">
       <h2>2015-2024 증감</h2>
-      <p class="note">증감은 2024 시설점수에서 2015 시설점수를 뺀 값이며, 낮은 값부터 표시합니다.</p>
+      <p class="note">증감은 2024 시설점수에서 2015 시설점수를 뺀 값이며, 큰 값부터 표시합니다.</p>
+      <div class="search-row"><label for="score-diff-search">국가산업단지 검색</label><input id="score-diff-search" type="search" placeholder="산업단지명 입력" autocomplete="off" aria-label="증감표 국가산업단지명 검색"><span id="score-diff-count" class="search-count"></span></div>
       <div class="table-wrap"><table class="score-table"><thead><tr><th>순위</th><th>국가산업단지</th><th class="num">2015 시설점수</th><th class="num">2024 시설점수</th><th class="num">증감 (2024 − 2015)</th></tr></thead><tbody id="score-diff-body"><tr><td class="loading" colspan="5">불러오는 중입니다.</td></tr></tbody></table></div>
     </section>
     <p class="foot">분석 시설은 `정주시설분류.xlsx`의 시설분류를 연속수치도 코드와 연결한 13개 분류입니다. 각 연도의 PCA는 국가산업단지 65곳 안에서 독립적으로 수행하고 점수를 0–100으로 환산했습니다. 시설은 산업단지 경계에서 직선거리 20km 이내를 집계하고 경계 안 시설은 제외했습니다. 따라서 2015-2024 증감은 PCA 점수의 상대적 변화이며 시설 수 자체의 증감은 아닙니다. 건물 면 시설은 가장 큰 외곽 링의 중심점을 사용했습니다.</p>
@@ -70,16 +74,24 @@
       return `<section class="card"><h2>${esc(title)} 2단계 PCA 결과</h2><div class="summary">국가산업단지 <strong>${num(data.n_parks)}곳</strong> · 요청 시설분류 ${num(data.n_requested_facilities)}종 · PCA에 입력된 시설분류 ${num(data.n_active_facilities)}종 · 1단계 그룹 ${num(data.groups.length)}개<br>1단계 PC1–PC${first.retained_components_80pct} 누적 설명분산 <strong>${Number(firstPct).toFixed(2)}%</strong> · 2단계 PC1–PC${second.retained_components_80pct} 누적 설명분산 <strong>${Number(secondPct).toFixed(2)}%</strong></div><h3>1단계 · 시설유형 그룹화</h3><p class="note">log(1+시설 수) 변환, 표본 표준편차 표준화와 상관행렬 PCA를 적용하고 누적 설명분산 80%까지 Varimax 회전으로 그룹화했습니다.</p>${groupingTable(first)}<h3>1단계 설명분산</h3>${varianceTable(first,false)}<h3>1단계 시설유형 적재행렬</h3>${loadingTable(first,true)}<h3>2단계 · 시설유형 점수 지표</h3><p class="note">1단계 그룹별 시설 수에 다시 PCA를 적용하고 보유 성분의 고유값 비율로 점수를 가중했습니다.</p>${varianceTable(second,true)}<h3>2단계 통합 유형 적재행렬</h3>${loadingTable(second,false)}</section>`;
     }
     function drawScoreTable(targetId,data){
-      const rows=[...data.second_stage.park_scores].sort((a,b)=>Number(a.score)-Number(b.score)||String(a.name).localeCompare(String(b.name),'ko'));
+      const rows=[...data.second_stage.park_scores].sort((a,b)=>Number(b.score)-Number(a.score)||String(a.name).localeCompare(String(b.name),'ko'));
       document.getElementById(targetId).innerHTML=rows.map((row,index)=>`<tr><td class="num">${index+1}</td><td>${esc(row.name)}</td><td class="num">${fixed(row.score)}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">표시할 결과가 없습니다.</td></tr>';
       return rows;
     }
     function drawDifference(oldRows,newRows){
       const nextById=new Map(newRows.map(row=>[String(row.park_id),row]));
-      const rows=oldRows.flatMap(old=>{const next=nextById.get(String(old.park_id));return next?[{name:next.name||old.name,oldScore:Number(old.score),newScore:Number(next.score),delta:Number(next.score)-Number(old.score)}]:[]}).sort((a,b)=>a.delta-b.delta||a.name.localeCompare(b.name,'ko'));
-      document.getElementById('score-diff-body').innerHTML=rows.map((row,index)=>`<tr><td class="num">${index+1}</td><td>${esc(row.name)}</td><td class="num">${fixed(row.oldScore)}</td><td class="num">${fixed(row.newScore)}</td><td class="num delta ${row.delta<0?'down':row.delta>0?'up':''}">${row.delta>0?'+':''}${fixed(row.delta)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">비교 결과가 없습니다.</td></tr>';
+      const rows=oldRows.flatMap(old=>{const next=nextById.get(String(old.park_id));return next?[{name:next.name||old.name,oldScore:Number(old.score),newScore:Number(next.score),delta:Number(next.score)-Number(old.score)}]:[]}).sort((a,b)=>b.delta-a.delta||a.name.localeCompare(b.name,'ko')).map((row,index)=>({...row,rank:index+1}));
+      const search=document.getElementById('score-diff-search');
+      const render=()=>{
+        const query=search.value.trim().toLocaleLowerCase('ko-KR');
+        const matches=rows.filter(row=>row.name.toLocaleLowerCase('ko-KR').includes(query));
+        document.getElementById('score-diff-count').textContent=`${matches.length} / ${rows.length}개 산업단지`;
+        document.getElementById('score-diff-body').innerHTML=matches.map(row=>`<tr><td class="num">${row.rank}</td><td>${esc(row.name)}</td><td class="num">${fixed(row.oldScore)}</td><td class="num">${fixed(row.newScore)}</td><td class="num delta ${row.delta<0?'down':row.delta>0?'up':''}">${row.delta>0?'+':''}${fixed(row.delta)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">검색 결과가 없습니다.</td></tr>';
+      };
+      search.addEventListener('input',render);render();
     }
-    Promise.all([fetch('./data/national-continuous-2015-results.json').then(response=>{if(!response.ok)throw Error('2015 결과를 불러오지 못했습니다.');return response.json()}),fetch('./data/national-continuous-2024-results.json').then(response=>{if(!response.ok)throw Error('2024 결과를 불러오지 못했습니다.');return response.json()})]).then(([data2015,data2024])=>{
+    const resultsPromise=window.CONTINUOUS_RESULTS?Promise.resolve([window.CONTINUOUS_RESULTS['2015'],window.CONTINUOUS_RESULTS['2024']]):Promise.all([fetch('./data/national-continuous-2015-results.json').then(response=>{if(!response.ok)throw Error('2015 결과를 불러오지 못했습니다.');return response.json()}),fetch('./data/national-continuous-2024-results.json').then(response=>{if(!response.ok)throw Error('2024 결과를 불러오지 못했습니다.');return response.json()})]);
+    resultsPromise.then(([data2015,data2024])=>{
       document.getElementById('summary').innerHTML=`대상: <strong>DANJI_TYPE=1 국가산업단지 ${num(data2015.n_parks)}곳</strong><br>2015: 시설분류 ${num(data2015.n_active_facilities)}종을 1단계 그룹 ${num(data2015.groups.length)}개로 통합 · 2024: 시설분류 ${num(data2024.n_active_facilities)}종을 1단계 그룹 ${num(data2024.groups.length)}개로 통합<br>시설 분류 기준: 연립주택, 아파트, 정거장, 승강장, 주차장, 교육연구시설, 노유자시설, 근린생활시설, 의료시설, 공원, 어린이놀이터, 문화집회시설, 운동시설<br>집계 범위: 각 산업단지 경계 바깥 직선거리 20km 이내`;
       document.getElementById('reports').innerHTML=report('2015',data2015)+report('2024',data2024);
       drawScoreTable('scores-2015',data2015);drawScoreTable('scores-2024',data2024);
