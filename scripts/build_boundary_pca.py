@@ -112,6 +112,7 @@ def _pca_result(raw: dict, park_type: str) -> dict:
             "park_type": str(source_parks[park_id].get("type") or ""),
             "score": float(scores[index]),
             "pc1_score": float(retained_scores[index, 0]),
+            "internal_facility_count": int(source_parks[park_id].get("internal_facility_count", 0)),
             "rank": 0,
         }
         for index, park_id in enumerate(park_ids)

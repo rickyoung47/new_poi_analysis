@@ -12,9 +12,9 @@
   <header class="top"><div class="eyebrow">INDUSTRIAL PARKS · SOUTH KOREA</div><h1 class="title">국가산업단지</h1><p class="subtitle">국가산업단지 65곳만으로 2015 POI와 최신 POI의 2단계 PCA를 각각 적합하고, 경계 기준 시설점수를 비교합니다.</p></header>
   <main class="main">
     <nav class="nav" aria-label="분석 페이지"><a href="./index.html">기존 지도</a><a href="./pca2.html">주성분분석-2</a><a href="./compare.html">2015-현재</a><a href="./compare2.html">비교2</a><a class="active" href="./national.html" aria-current="page">국가산업단지</a></nav>
-    <section class="card"><h2>국가산업단지 분석 범위</h2><div id="summary" class="summary">국가산업단지 결과를 불러오는 중입니다.</div><p class="note">산업단지 경계선을 100m 간격으로 표본화해 가장 가까운 차량도로 노드에 연결했습니다. 각 시기의 1·2단계 PCA는 국가산업단지 65곳만을 관측치로 사용해 별도로 적합했습니다.</p></section>
+    <section class="card"><h2>국가산업단지 분석 범위</h2><div id="summary" class="summary">국가산업단지 결과를 불러오는 중입니다.</div><p class="note">산업단지 경계선을 100m 간격으로 표본화해 가장 가까운 차량도로 노드에 연결했습니다. 각 시기의 1·2단계 PCA는 국가산업단지 65곳만을 관측치로 사용해 별도로 적합했습니다. 경계 내부의 분류 대상 POI는 해당 산단의 점수 집계에서 제외합니다. 내부 시설 개수는 `2015 / 최신` 순서입니다.</p></section>
     <div id="reports"><div class="loading">PCA 성분행렬과 설명분산을 불러오는 중입니다.</div></div>
-    <section class="card"><h2>2015·최신 국가산업단지 점수 비교</h2><p class="note">차이값은 2015 점수 − 최신 점수입니다. 각 시기 PCA는 국가산업단지 안에서 별도로 0–100 정규화했습니다.</p><div id="diff-count" class="note"></div><div class="table-wrap"><table class="diff-table"><thead><tr><th>순위</th><th>국가산업단지</th><th class="num">2015 점수</th><th class="num">최신 점수</th><th class="num">차이 (2015 − 최신)</th></tr></thead><tbody id="diff-body"></tbody></table></div></section>
+    <section class="card"><h2>2015·최신 국가산업단지 점수 비교</h2><p class="note">차이값은 최신 점수 − 2015 점수이며 큰 값부터 표시합니다. 각 시기 PCA는 국가산업단지 안에서 별도로 0–100 정규화했습니다.</p><div id="diff-count" class="note"></div><div class="table-wrap"><table class="diff-table"><thead><tr><th>순위</th><th>국가산업단지</th><th class="num">2015 점수</th><th class="num">최신 점수</th><th class="num">내부 시설 개수<br><small>(2015 / 최신)</small></th><th class="num">차이 (최신 − 2015)</th></tr></thead><tbody id="diff-body"></tbody></table></div></section>
     <p class="foot">국가산업단지는 산업단지 원자료 `DANJI_TYPE=1`로 선택했습니다. 시설 개수는 20km 네트워크 거리 기준입니다. 점수 차이는 정규화된 주성분 시설점수 간 상대 변화이며, 원시 POI 건수의 증감과 같지 않습니다.</p>
   </main>
   <script src="./analysis-report.js"></script>
@@ -24,7 +24,7 @@
       const as=a.second_stage.park_scores,bs=b.second_stage.park_scores;document.getElementById('summary').innerHTML=`선택 기준 <strong>DANJI_TYPE=1</strong> · 국가산업단지 ${a.n_parks}곳<br>2015: PCA 투입 시설 ${a.n_active_facilities}종, 1단계 유형 ${a.groups.length}개 · 최신: PCA 투입 시설 ${b.n_active_facilities}종, 1단계 유형 ${b.groups.length}개<br>각 시기별 PCA를 국가산업단지 집합 안에서 따로 적합 · 경계 네트워크거리 20km`;
       document.getElementById('reports').innerHTML=window.pcaReportHTML('2015 국가산업단지',a)+window.pcaReportHTML('최신 POI 국가산업단지',b);
       const rows=window.pcaScoreRows(a,b,new Map(),false);document.getElementById('diff-count').textContent=`${rows.length}곳 · 차이값 내림차순`;
-      document.getElementById('diff-body').innerHTML=rows.map((r,i)=>`<tr><td class="num">${i+1}</td><td>${esc(r.name)}</td><td class="num">${r.old_score.toFixed(2)}</td><td class="num">${r.latest_score.toFixed(2)}</td><td class="num delta ${r.delta>0?'down':r.delta<0?'up':'flat'}">${r.delta>0?'+':''}${r.delta.toFixed(2)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">비교 결과가 없습니다.</td></tr>';
+      document.getElementById('diff-body').innerHTML=rows.map((r,i)=>`<tr><td class="num">${i+1}</td><td>${esc(r.name)}</td><td class="num">${r.old_score.toFixed(2)}</td><td class="num">${r.latest_score.toFixed(2)}</td><td class="num">${r.internal_2015.toLocaleString('ko-KR')} / ${r.internal_latest.toLocaleString('ko-KR')}</td><td class="num delta ${r.delta>0?'up':r.delta<0?'down':'flat'}">${r.delta>0?'+':''}${r.delta.toFixed(2)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">비교 결과가 없습니다.</td></tr>';
     }).catch(error=>{document.getElementById('summary').textContent='국가산업단지 분석 자료를 불러오지 못했습니다.';console.error(error)});
   </script>
 </body>

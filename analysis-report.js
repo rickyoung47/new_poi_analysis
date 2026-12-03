@@ -57,12 +57,14 @@
         name: latest.name || oldRow.name,
         old_score: Number(oldRow.score),
         latest_score: Number(latest.score),
-        delta: Number(oldRow.score) - Number(latest.score),
+        internal_2015: Number(oldRow.internal_facility_count || 0),
+        internal_latest: Number(latest.internal_facility_count || 0),
+        delta: Number(latest.score) - Number(oldRow.score),
       }];
     }).sort((a, b) => b.delta - a.delta || a.name.localeCompare(b.name, "ko"));
   };
 
   window.scoreDifferenceTable = function (rows) {
-    return rows.map(row => `<tr><td>${esc(row.name)}</td><td class="num">${row.old_score.toFixed(2)}</td><td class="num">${row.latest_score.toFixed(2)}</td><td class="num delta ${row.delta > 0 ? "down" : row.delta < 0 ? "up" : "flat"}">${row.delta > 0 ? "+" : ""}${row.delta.toFixed(2)}</td></tr>`).join("") || `<tr><td colspan="4" class="empty">표시할 산업단지가 없습니다.</td></tr>`;
+    return rows.map(row => `<tr><td>${esc(row.name)}</td><td class="num">${row.old_score.toFixed(2)}</td><td class="num">${row.latest_score.toFixed(2)}</td><td class="num delta ${row.delta > 0 ? "up" : row.delta < 0 ? "down" : "flat"}">${row.delta > 0 ? "+" : ""}${row.delta.toFixed(2)}</td></tr>`).join("") || `<tr><td colspan="4" class="empty">표시할 산업단지가 없습니다.</td></tr>`;
   };
 })();
