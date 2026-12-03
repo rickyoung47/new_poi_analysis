@@ -87,7 +87,7 @@
       };
       search.addEventListener('input',render);render();
     }
-    const resultsPromise=window.CONTINUOUS_RESULTS?Promise.resolve([window.CONTINUOUS_RESULTS['2015'],window.CONTINUOUS_RESULTS['2024']]):Promise.all([fetch('./data/national-continuous-2015-results.json').then(response=>{if(!response.ok)throw Error('2015 결과를 불러오지 못했습니다.');return response.json()}),fetch('./data/national-continuous-2024-results.json').then(response=>{if(!response.ok)throw Error('2024 결과를 불러오지 못했습니다.');return response.json()})]);
+    const resultsPromise=Promise.resolve([window.CONTINUOUS_RESULTS['2015'],window.CONTINUOUS_RESULTS['2024']]);
     resultsPromise.then(([data2015,data2024])=>{
       document.getElementById('summary').innerHTML=`대상: <strong>DANJI_TYPE=1 국가산업단지 ${num(data2015.n_parks)}곳</strong><br>2015: 시설분류 ${num(data2015.n_active_facilities)}종을 1단계 그룹 ${num(data2015.groups.length)}개로 통합 · 2024: 시설분류 ${num(data2024.n_active_facilities)}종을 1단계 그룹 ${num(data2024.groups.length)}개로 통합<br>시설 분류 기준: 연립주택, 아파트, 정거장, 승강장, 주차장, 교육연구시설, 노유자시설, 근린생활시설, 의료시설, 공원, 어린이놀이터, 문화집회시설, 운동시설<br>집계 범위: 각 산업단지 경계 바깥 직선거리 20km 이내`;
       document.getElementById('reports').innerHTML=report('2015',data2015)+report('2024',data2024);
