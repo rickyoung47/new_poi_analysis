@@ -73,6 +73,19 @@ py -3.11 scripts\build_national_share_page.py
 ```
 
 
+## 통합 PCA (2015·2024)
+
+`national-integrated.html`은 앱의 기존 2015년 국가산단 POI 집계와 2024-01-01 Geofabrik OSM 집계를 합쳐 한 번의 공통 2단계 PCA를 수행합니다. 65개 산업단지의 두 연도, 총 130개 관측치로 1단계 시설 유형을 그룹화하고 2단계 통합 유형 PCA를 적합합니다. 두 연도의 점수는 같은 성분행렬과 함께 정규화한 0–100 범위를 사용합니다.
+
+기존 집계 JSON으로 결과와 공유 파일을 다시 생성하려면 다음을 실행합니다.
+
+```powershell
+python scripts\build_national_integrated_pca.py
+python scripts\build_national_integrated_share_page.py
+```
+
+분석 결과는 `dist/data/national-pca-integrated-2015-2024-results.json`, 앱 페이지는 `national-integrated.html`, 자체 데이터와 스크립트를 포함한 공유 파일은 `national-pca-2015-2024-integrated-share.html`에 저장됩니다. 2015년 시설자료는 앱의 기존 기준자료이고, 2024년은 고정된 2024-01-01 OSM 스냅샷입니다. 출처별 자료 범위 차이를 고려해 점수는 공통 모델에서의 상대 지표로 해석합니다.
+
 ## 국가산업단지-연속수치 PCA
 
 “정주시설분류.xlsx”의 시설분류를 13개 연속수치도 시설분류로 대응해 연도별 국가산업단지 65곳의 시설수를 산출하고, 기존과 같은 2단계 PCA를 적합합니다.
