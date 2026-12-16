@@ -20,8 +20,9 @@
   }
 
   function groupingTable(stage) {
+    const sourceCountLabel = stage.source_rows_label || "원자료 POI";
     const rows = stage.matrix.map(row => `<tr><td>${esc(row.category)}</td><td>${esc(row.name)}</td><td>${esc(row.life_sphere || "—")}</td><td class="num">${fmt(row.source_rows)}</td><td>${esc(row.group || row.status)}</td><td class="num">${row.group_loading === null ? "—" : Number(row.group_loading).toFixed(3)}</td><td>${esc(row.status)}</td><td>${esc(row.source_note || "")}</td></tr>`).join("");
-    return `<div class="table-wrap"><table><thead><tr><th>시설분류</th><th>시설 종류</th><th>생활권</th><th class="num">원자료 POI</th><th>PCA 통합 유형</th><th class="num">회전 적재량</th><th>자료 처리</th><th>분류 근거</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    return `<div class="table-wrap"><table><thead><tr><th>시설분류</th><th>시설 종류</th><th>생활권</th><th class="num">${esc(sourceCountLabel)}</th><th>PCA 통합 유형</th><th class="num">회전 적재량</th><th>자료 처리</th><th>분류 근거</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
 
   window.pcaReportHTML = function (title, data) {

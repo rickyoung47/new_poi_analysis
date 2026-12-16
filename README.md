@@ -86,6 +86,17 @@ python scripts\build_national_integrated_share_page.py
 
 분석 결과는 `dist/data/national-pca-integrated-2015-2024-results.json`, 앱 페이지는 `national-integrated.html`, 자체 데이터와 스크립트를 포함한 공유 파일은 `national-pca-2015-2024-integrated-share.html`에 저장됩니다. 2015년 시설자료는 앱의 기존 기준자료이고, 2024년은 고정된 2024-01-01 OSM 스냅샷입니다. 출처별 자료 범위 차이를 고려해 점수는 공통 모델에서의 상대 지표로 해석합니다.
 
+### 경계 내부 시설 제외 버전
+
+`national-integrated-exterior.html`은 유형별 PCA 입력을 만들기 전에 국가산단 경계 내부 POI를 제외한 점수 비교 페이지입니다. 기존 2015·2024 경계 집계 JSON은 유형별 `counts`에서 내부 POI를 이미 차감하고 `internal_facility_count`에 별도로 기록하므로, 이 버전은 그 외부 시설 전용 `counts`만 읽고 내부 총수는 어떤 PCA 행렬에도 넣지 않습니다. 따라서 이전 통합 PCA도 같은 경계 내부 제외 집계로 계산된 결과였으며, 두 페이지의 점수와 그룹은 동일합니다.
+
+```powershell
+python scripts\build_national_integrated_exterior_pca.py
+python scripts\build_national_integrated_exterior_share_page.py
+```
+
+외부 전용 결과 JSON은 `dist/data/national-pca-integrated-exterior-2015-2024-results.json`, 단독 공유 파일은 `national-pca-2015-2024-exterior-share.html`에 생성됩니다. 비교표에는 제외된 내부 시설 총수를 참고 정보로만 표시합니다.
+
 ## 국가산업단지-연속수치 PCA
 
 “정주시설분류.xlsx”의 시설분류를 13개 연속수치도 시설분류로 대응해 연도별 국가산업단지 65곳의 시설수를 산출하고, 기존과 같은 2단계 PCA를 적합합니다.
