@@ -409,7 +409,9 @@ def _write_counts(
                 "산업단지 경계 내부 POI는 해당 단지의 점수 집계에서 제외하고 내부 개수로 별도 기록"
             ),
             "boundary_sample_spacing_m": BOUNDARY_SAMPLE_M,
-            "road_network": "Geofabrik South Korea latest OSM driving network (거리 계산 전용)",
+            "road_network": source.get(
+                "road_network", "Geofabrik South Korea latest OSM driving network (거리 계산 전용)"
+            ),
             "park_selection": "all parks; national parks are DANJI_TYPE=1",
             "facility_source_rows": source["facility_source_rows"],
         },

@@ -1,4 +1,4 @@
-"""Build the national-park boundary count matrix from the latest OSM extract."""
+"""Build a national-park boundary count matrix from a Geofabrik OSM extract."""
 from __future__ import annotations
 
 import argparse
@@ -151,8 +151,8 @@ def _md5(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _load_osm_pois(pbf: Path) -> tuple[gpd.GeoDataFrame, dict, int]:
-    print("Extracting POIs from the current South Korea OSM PBF", flush=True)
+def _load_osm_pois(pbf: Path, year: str, source_url: str, snapshot_date: str | None) -> tuple[gpd.GeoDataFrame, dict, int]:
+    print(f"Extracting POIs from the South Korea OSM snapshot for {year}", flush=True)
     osm = OSM(str(pbf))
     pois = osm.get_pois(custom_filter=CUSTOM_FILTER, tags_to_keep=OSM_TAGS)
     if pois.crs is None:
@@ -177,16 +177,24 @@ def _load_osm_pois(pbf: Path) -> tuple[gpd.GeoDataFrame, dict, int]:
         facility["source_rows"] = count
         facility["source_status"] = "분류 가능" if count else "미분류"
         facility["source_note"] = (
-            "최신 OSM POI 태그를 기존 시설 종류에 매핑; 세부 유형은 기존 fclass·명칭 구분 규칙 적용"
-            if count else "최신 OSM 추출본에서 해당 시설 종류를 구분할 POI를 찾지 못함"
+            f"{year} OSM POI 태그를 기존 시설 종류에 매핑; 세부 유형은 기존 fclass·명칭 구분 규칙 적용"
+            if count else f"{year} OSM 스냅샷에서 해당 시설 종류를 구분할 POI를 찾지 못함"
         )
         facilities.append(facility)
 
-    extracted_at = datetime.fromtimestamp(pbf.stat().st_mtime).date().isoformat()
+    if snapshot_date:
+        extracted_at = datetime.fromisoformat(snapshot_date).date().isoformat()
+    else:
+        date_match = re.search(r"-(\d{6})\.osm\.pbf$", pbf.name)
+        extracted_at = (
+            datetime.strptime("20" + date_match.group(1), "%Y%m%d").date().isoformat()
+            if date_match
+            else datetime.fromtimestamp(pbf.stat().st_mtime).date().isoformat()
+        )
     metadata = {
-        "year": "latest",
-        "poi_file": "south-korea-latest.osm.pbf (Geofabrik OSM extract)",
-        "poi_root": OSM_URL,
+        "year": year,
+        "poi_file": f"{pbf.name} (Geofabrik OSM extract)",
+        "poi_root": source_url,
         "poi_files": [pbf.name],
         "poi_file_count": 1,
         "poi_rows": int(len(classified)),
@@ -198,7 +206,8 @@ def _load_osm_pois(pbf: Path) -> tuple[gpd.GeoDataFrame, dict, int]:
         "facilities": facilities,
         "osm_extract_date": extracted_at,
         "osm_md5": _md5(pbf),
-        "osm_source_url": OSM_URL,
+        "osm_source_url": source_url,
+        "road_network": f"Geofabrik South Korea OSM driving network ({extracted_at}; distance calculation)",
         "poi_rows_before_deduplication": int(len(pois) + duplicate_count),
         "duplicate_osm_elements_removed": duplicate_count,
         "selected_osm_candidates_unclassified": int(pois.facility.isna().sum()),
@@ -211,12 +220,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--osm-pbf", type=Path, default=DEFAULT_PBF)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--year", default="latest", help="Label for this OSM snapshot, such as 2024 or 2025")
+    parser.add_argument("--source-url", default=OSM_URL, help="Source URL recorded in the output metadata")
+    parser.add_argument("--snapshot-date", help="Exact OSM extract date (YYYY-MM-DD); inferred from the filename if omitted")
     args = parser.parse_args()
     pbf = args.osm_pbf.expanduser().resolve()
     if not pbf.exists():
-        raise FileNotFoundError(f"Latest South Korea OSM PBF was not found: {pbf}")
+        raise FileNotFoundError(f"South Korea OSM PBF was not found: {pbf}")
 
-    pois, source, _ = _load_osm_pois(pbf)
+    pois, source, _ = _load_osm_pois(pbf, str(args.year), args.source_url, args.snapshot_date)
     parks = gpd.read_file(
         boundary.PARK_PATH, columns=["DAN_ID", "DAN_NAME", "DANJI_TYPE"]
     ).to_crs("EPSG:4326")
@@ -237,7 +249,7 @@ def main() -> None:
             "park_selection": "DANJI_TYPE=1 (65 national industrial parks)",
             "osm_extract_date": source["osm_extract_date"],
             "osm_md5": source["osm_md5"],
-            "osm_source_url": OSM_URL,
+            "osm_source_url": args.source_url,
             "poi_rows_before_deduplication": source["poi_rows_before_deduplication"],
             "duplicate_osm_elements_removed": source["duplicate_osm_elements_removed"],
             "selected_osm_candidates_unclassified": source["selected_osm_candidates_unclassified"],

@@ -51,9 +51,10 @@ Copy-Item index.html dist\index.html -Force
 
 - `compare.html`은 기존 점 기반 2015 PCA와 최신 POI PCA의 산업단지별 점수를 비교합니다. 국가산업단지 스위치를 켜면 산업단지 원자료의 `DANJI_TYPE=1`만 표시합니다.
 - `compare2.html`은 산업단지 경계선을 100m 간격으로 표본화해 도로망 거리 20km 이내 시설을 집계합니다. 각 산단 경계 내부의 분류 대상 POI는 그 산단 점수에서 제외하고, 제외 대상 전체 개수를 2015·최신 순서로 표에 표시합니다. 이 경계 기준 개수로 각 시기 1·2단계 PCA를 다시 적합합니다.
-- `national.html`은 국가산업단지 65곳만 PCA 관측치로 사용합니다. 경계 내부 POI를 각 산단 점수에서 제외하고 내부 개수를 2015·최신 순서로 표시하며, 시기별 1·2단계 PCA 성분행렬·분산·산단별 점수를 비교합니다.
-- `national.html`의 최신 POI는 Geofabrik의 대한민국 최신 OSM PBF에서 추출합니다. 기존 28개 시설 유형과 2단계 PCA 방식은 유지하고 2015 입력 결과는 변경하지 않습니다.
-- 세 비교 표의 차이는 `최신 점수 − 2015 점수`이며, 차이값 내림차순으로 표시합니다. 두 시기 점수는 각각 독립적으로 0–100 정규화한 상대 지표이므로 차이는 원시 POI 건수의 증감이 아닙니다.
+- `national.html`은 국가산업단지 65곳의 2024년·2025년 시설수를 같은 공통 PCA로 비교합니다. 두 해를 합친 130개 산단-연도 관측치로 1단계 시설 유형 그룹화와 2단계 통합 유형 PCA를 각각 한 번 적합합니다.
+- 2024년과 2025년 자료는 Geofabrik의 `south-korea-240101.osm.pbf` 및 `south-korea-250101.osm.pbf` 스냅샷입니다. 각 스냅샷의 POI와 차량도로망을 사용해 100m 경계 표본점 기준 20km 시설수를 다시 집계합니다.
+- 2024·2025 점수는 같은 성분행렬, PC 가중치와 0–100 기준을 사용합니다. 2015년 점수는 2024·2025 PCA 모델에 투영하며, 2015·2024·2025 점수에 하나의 정규화 범위를 적용합니다. 페이지에는 2024–2025 시설수·점수 증감표와 2015–2025 점수 비교표를 표시합니다.
+- `national-pca-2024-2025-share.html`은 PCA 결과 데이터와 보고서 스크립트를 포함한 단일 HTML 공유 파일입니다. 브라우저에서 직접 열 수 있으며 `py -3.11 scripts\build_national_share_page.py`로 다시 만듭니다.
 - 경계 표본과 도로 노드 및 POI 노드의 연결거리, 도로망 최단거리를 더해 20km 내 여부를 판정합니다. 도로망은 거리 계산용이며 POI 분류·개수 데이터는 각 시기의 지정 POI 파일을 사용합니다.
 
 경계 거리 점수와 페이지 자료를 다시 생성하려면 다음을 실행합니다.
@@ -65,4 +66,8 @@ py -3.11 scripts\build_boundary_pca.py --input dist\data\pca2-boundary-facility-
 py -3.11 scripts\build_boundary_pca.py --input dist\data\pca-boundary-facility-counts.json --output dist\data\national-pca-boundary-results.json --park-type 1
 py -3.11 scripts\build_national_osm_boundary_counts.py --osm-pbf "$env:LOCALAPPDATA\Temp\south-korea-latest.osm.pbf"
 py -3.11 scripts\build_boundary_pca.py --input dist\data\national-pca2-boundary-facility-counts.json --output dist\data\national-pca2-boundary-results.json --park-type 1
+py -3.11 scripts\build_national_osm_boundary_counts.py --osm-pbf "$env:LOCALAPPDATA\Temp\south-korea-240101.osm.pbf" --output dist\data\national-pca-2024-boundary-facility-counts.json --year 2024 --snapshot-date 2024-01-01 --source-url https://download.geofabrik.de/asia/south-korea-240101.osm.pbf
+py -3.11 scripts\build_national_osm_boundary_counts.py --osm-pbf "$env:LOCALAPPDATA\Temp\south-korea-250101.osm.pbf" --output dist\data\national-pca-2025-boundary-facility-counts.json --year 2025 --snapshot-date 2025-01-01 --source-url https://download.geofabrik.de/asia/south-korea-250101.osm.pbf
+py -3.11 scripts\build_national_shared_period_pca.py
+py -3.11 scripts\build_national_share_page.py
 ```

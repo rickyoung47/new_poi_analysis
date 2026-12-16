@@ -1,34 +1,202 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="경계 네트워크거리 기준 국가산업단지 2015·최신 POI 주성분분석">
-  <title>국가산업단지 | 주성분 시설점수 비교</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="2024년과 2025년 국가산업단지 시설수를 하나의 2단계 PCA로 비교합니다.">
+  <title>국가산업단지 | 2024·2025 공통 PCA 비교</title>
   <style>
-    :root{font-family:Inter,"Noto Sans KR",system-ui,sans-serif;color:#182326;background:#f4f7f6}*{box-sizing:border-box}body{margin:0;min-height:100vh}.top{padding:24px clamp(20px,5vw,64px) 18px;background:#fff;border-bottom:1px solid #dfe7e5}.eyebrow{font-size:12px;font-weight:750;letter-spacing:.14em;color:#617570}.title{margin:8px 0 5px;font-size:clamp(25px,4vw,37px);letter-spacing:-.04em}.subtitle{color:#63726f;margin:0;font-size:15px;line-height:1.65}.main{max-width:1500px;margin:auto;padding:20px clamp(12px,3vw,38px) 50px}.nav{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #d8e2df;margin-bottom:18px}.nav a{padding:11px 14px;color:#667571;text-decoration:none;font-weight:700;border-bottom:3px solid transparent}.nav a.active{color:#145967;border-color:#187c8b}.card{background:#fff;margin:15px 0;padding:22px clamp(16px,3vw,28px);border:1px solid #e0e8e5;border-radius:15px;box-shadow:0 8px 26px #223b3508}.card h2{font-size:20px;margin:0 0 7px}.card h3{font-size:17px;margin:23px 0 8px}.note{color:#697975;font-size:13px;line-height:1.75}.summary{background:#f4f8f7;border-radius:11px;padding:15px 17px;color:#435651;font-size:14px;line-height:1.8}.summary strong{color:#145967}.table-wrap{overflow:auto;border:1px solid #edf1ef;border-radius:9px;margin-top:10px}.table-filter{display:flex;justify-content:flex-end;margin-top:12px}.toggle-switch{display:inline-flex;align-items:center;gap:9px;color:#435651;font-weight:650;cursor:pointer}.toggle-switch input{appearance:none;position:relative;width:42px;height:24px;margin:0;border-radius:999px;background:#c7d1cd;cursor:pointer;transition:background .18s}.toggle-switch input:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0002;transition:transform .18s}.toggle-switch input:checked{background:#187c8b}.toggle-switch input:checked:before{transform:translateX(18px)}.toggle-switch input:focus-visible{outline:3px solid #82c5cf;outline-offset:2px}table{border-collapse:collapse;width:100%;min-width:650px;text-align:left}th,td{padding:10px 11px;border-bottom:1px solid #edf1ef;font-size:13px;vertical-align:top}th{color:#63726f;background:#f7faf9;font-size:12px;font-weight:750;white-space:nowrap}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}td.num{font-weight:650}.variance{max-width:780px;min-width:600px}.matrix{min-width:1350px}.report-card{margin-top:18px}.report-card h3{font-size:16px;margin-top:23px}.report-card table{min-width:700px}.report-card table.matrix{min-width:1350px}.excluded-after-2016 td{background:#fff0f0;color:#b42318}.excluded-after-2016 td.delta{color:#b42318}.diff-table{min-width:760px}.delta.down{color:#9b4d37}.delta.up{color:#18745d}.delta.flat{color:#63726f}.empty{text-align:center;color:#788681;padding:22px}.foot{color:#73817d;font-size:12px;line-height:1.75;margin-top:18px}.loading{padding:18px;color:#71807c}@media(max-width:640px){.card{padding:17px 12px}.nav a{padding:10px 8px;font-size:13px}th,td{padding:9px 8px}}
+    :root{font-family:Inter,"Noto Sans KR",system-ui,sans-serif;color:#182326;background:#f4f7f6}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh}
+    .top{padding:24px clamp(20px,5vw,64px) 18px;background:#fff;border-bottom:1px solid #dfe7e5}
+    .eyebrow{font-size:12px;font-weight:750;letter-spacing:.14em;color:#617570}
+    .title{margin:8px 0 5px;font-size:clamp(25px,4vw,37px);letter-spacing:-.04em}
+    .subtitle{color:#63726f;margin:0;font-size:15px;line-height:1.65}
+    .main{max-width:1500px;margin:auto;padding:20px clamp(12px,3vw,38px) 50px}
+    .nav{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #d8e2df;margin-bottom:18px}
+    .nav a{padding:11px 14px;color:#667571;text-decoration:none;font-weight:700;border-bottom:3px solid transparent}
+    .nav a.active{color:#145967;border-color:#187c8b}
+    .card{background:#fff;margin:15px 0;padding:22px clamp(16px,3vw,28px);border:1px solid #e0e8e5;border-radius:15px;box-shadow:0 8px 26px #223b3508}
+    .card h2{font-size:20px;margin:0 0 7px}
+    .card h3{font-size:17px;margin:23px 0 8px}
+    .note{color:#697975;font-size:13px;line-height:1.75}
+    .summary{background:#f4f8f7;border-radius:11px;padding:15px 17px;color:#435651;font-size:14px;line-height:1.8}
+    .summary strong{color:#145967}
+    .summary a{color:#145967}
+    .table-wrap{overflow:auto;border:1px solid #edf1ef;border-radius:9px;margin-top:10px}
+    .controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0 6px}
+    .controls input,.controls select{padding:9px 12px;border:1px solid #d7e1dd;border-radius:9px;background:#fbfdfc;color:#20302c;font:inherit}
+    .controls input{width:min(100%,340px)}
+    .controls select{max-width:100%}
+    .table-count{margin:8px 0;color:#697975;font-size:13px}
+    .table-scroll{max-height:620px;overflow:auto;border:1px solid #edf1ef;border-radius:9px}
+    table{border-collapse:collapse;width:100%;min-width:980px;text-align:left}
+    th,td{padding:10px 11px;border-bottom:1px solid #edf1ef;font-size:13px;vertical-align:middle}
+    th{position:sticky;top:0;z-index:1;color:#63726f;background:#f7faf9;font-size:12px;font-weight:750;white-space:nowrap}
+    td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+    td.num{font-weight:650}
+    .delta.up{color:#18745d}
+    .delta.down{color:#9b4d37}
+    .delta.flat{color:#63726f}
+    .excluded-after-2016 td{background:#fff0f0;color:#b42318}
+    .empty{text-align:center;color:#788681;padding:22px}
+    .variance{max-width:780px;min-width:600px}
+    .matrix{min-width:1350px}
+    .report-card{margin-top:18px}
+    .report-card h3{font-size:16px;margin-top:23px}
+    .report-card table{min-width:700px}
+    .report-card table.matrix{min-width:1350px}
+    .foot{color:#73817d;font-size:12px;line-height:1.75;margin-top:18px}
+    .loading{padding:18px;color:#71807c}
+    @media(max-width:640px){.card{padding:17px 12px}.nav a{padding:10px 8px;font-size:13px}th,td{padding:9px 8px}.controls{align-items:stretch}.controls input,.controls select{width:100%}}
   </style>
 </head>
 <body>
-  <header class="top"><div class="eyebrow">INDUSTRIAL PARKS · SOUTH KOREA</div><h1 class="title">국가산업단지</h1><p class="subtitle">국가산업단지 65곳만으로 2015 POI와 최신 POI의 2단계 PCA를 각각 적합하고, 경계 기준 시설점수를 비교합니다.</p></header>
+  <header class="top">
+    <div class="eyebrow">INDUSTRIAL PARKS · SOUTH KOREA</div>
+    <h1 class="title">국가산업단지</h1>
+    <p class="subtitle">2024년과 2025년 시설수를 한 번 적합한 공통 PCA로 비교합니다. 2015년 점수도 같은 기준에 투영합니다.</p>
+  </header>
   <main class="main">
-    <nav class="nav" aria-label="분석 페이지"><a href="./index.html">기존 지도</a><a href="./pca2.html">주성분분석-2</a><a href="./compare.html">2015-현재</a><a href="./compare2.html">비교2</a><a class="active" href="./national.html" aria-current="page">국가산업단지</a></nav>
-    <section class="card"><h2>국가산업단지 분석 범위</h2><div id="summary" class="summary">국가산업단지 결과를 불러오는 중입니다.</div><p class="note">산업단지 경계선을 100m 간격으로 표본화해 가장 가까운 차량도로 노드에 연결했습니다. 각 시기의 1·2단계 PCA는 국가산업단지 65곳만을 관측치로 사용해 별도로 적합했습니다. 경계 내부의 분류 대상 POI는 해당 산단의 점수 집계에서 제외합니다. 내부 시설 개수는 `2015 / 최신` 순서입니다.</p></section>
-    <div id="reports"><div class="loading">PCA 성분행렬과 설명분산을 불러오는 중입니다.</div></div>
-    <section class="card"><h2>2015·최신 국가산업단지 점수 비교</h2><p class="note">차이값은 최신 점수 − 2015 점수이며 큰 값부터 표시합니다. 각 시기 PCA는 국가산업단지 안에서 별도로 0–100 정규화했습니다.</p><div class="table-filter"><label class="toggle-switch"><input id="exclude-after-2016-parks" type="checkbox" role="switch"><span>2016&#xB144; &#xC774;&#xD6C4; &#xC0B0;&#xC5C5;&#xB2E8;&#xC9C0; &#xC81C;&#xC678;</span></label></div><div id="diff-count" class="note"></div><div class="table-wrap"><table class="diff-table"><thead><tr><th>순위</th><th>국가산업단지</th><th class="num">2015 점수</th><th class="num">최신 점수</th><th class="num">내부 시설 개수<br><small>(2015 / 최신)</small></th><th class="num">차이 (최신 − 2015)</th></tr></thead><tbody id="diff-body"></tbody></table></div></section>
-    <p class="foot">국가산업단지는 산업단지 원자료 `DANJI_TYPE=1`로 선택했습니다. 시설 개수는 20km 네트워크 거리 기준입니다. 점수 차이는 정규화된 주성분 시설점수 간 상대 변화이며, 원시 POI 건수의 증감과 같지 않습니다.</p>
+    <nav class="nav" aria-label="분석 페이지">
+      <a href="./index.html">기존 지도</a>
+      <a href="./pca2.html">주성분분석-2</a>
+      <a href="./compare.html">2015-현재</a>
+      <a href="./compare2.html">비교2</a>
+      <a class="active" href="./national.html" aria-current="page">국가산업단지</a>
+    </nav>
+
+    <section class="card">
+      <h2>분석 범위와 공통 기준</h2>
+      <div id="summary" class="summary">2024·2025년 국가산업단지 자료를 불러오는 중입니다.</div>
+      <p class="note">1단계에서는 2024년과 2025년 관측치를 함께 넣어 시설 유형을 그룹화합니다. 2단계에서는 같은 관측치로 통합 유형별 PCA를 한 번 적합합니다. 두 해의 점수는 같은 성분행렬과 같은 0–100 기준을 사용합니다. 2015년 값은 이 모델에 투영해 점수를 계산합니다.</p>
+    </section>
+
+    <div id="reports"><div class="loading">공통 PCA 성분행렬과 설명분산을 불러오는 중입니다.</div></div>
+
+    <section class="card">
+      <h2>2024·2025 시설 변화</h2>
+      <p class="note">시설수는 기존 28개 시설 유형의 20km 도로망 집계 건수를 합한 값입니다. 점수 변화와 원시 시설수 변화는 서로 다른 지표로 함께 표시합니다.</p>
+      <div class="controls">
+        <input id="year-change-search" type="search" placeholder="국가산업단지명 검색" aria-label="2024·2025 국가산업단지 검색">
+        <select id="year-change-sort" aria-label="2024·2025 목록 정렬">
+          <option value="facility_delta">시설수 증감 큰 순</option>
+          <option value="score_delta">PCA 점수 증감 큰 순</option>
+          <option value="name">이름 가나다순</option>
+        </select>
+      </div>
+      <div id="year-change-count" class="table-count"></div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr>
+            <th>순위</th><th>국가산업단지</th>
+            <th class="num">2024 점수</th><th class="num">2025 점수</th><th class="num">점수 증감</th>
+            <th class="num">시설수 2024</th><th class="num">시설수 2025</th><th class="num">시설수 증감</th>
+            <th class="num">경계 내부 시설<br><small>(2024 / 2025)</small></th>
+          </tr></thead>
+          <tbody id="year-change-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2015·2025 국가산업단지 점수 비교</h2>
+      <p class="note">2015년과 2025년 점수는 2024·2025 공통 PCA의 같은 0–100 기준으로 계산합니다. 순위는 점수 증감이 큰 순서입니다.</p>
+      <div class="controls">
+        <input id="baseline-search" type="search" placeholder="국가산업단지명 검색" aria-label="2015·2025 국가산업단지 검색">
+        <label class="toggle-switch"><input id="exclude-after-2016" type="checkbox" role="switch"><span>2016년 이후 산업단지 제외</span></label>
+      </div>
+      <div id="baseline-count" class="table-count"></div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr>
+            <th>순위</th><th>국가산업단지</th><th class="num">2015 점수</th><th class="num">2025 점수</th>
+            <th class="num">시설수 2015</th><th class="num">시설수 2025</th><th class="num">점수 증감 (2025 − 2015)</th>
+          </tr></thead>
+          <tbody id="baseline-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="foot">시설 자료: Geofabrik 대한민국 OSM 스냅샷(2024-01-01, 2025-01-01), © OpenStreetMap contributors, ODbL. 각 연도 스냅샷의 POI와 차량도로망으로 경계선 100m 표본점 기준 20km 시설수를 다시 집계했습니다. 2015 비교는 앱의 기존 2015 POI 경계 집계를 사용합니다. 공통 PCA 점수는 2024·2025 데이터로 적합한 PC 가중치를 적용하고 2015·2024·2025 점수를 한 번에 0–100으로 정규화한 상대 지표입니다.</p>
   </main>
+
   <script src="./analysis-report.js"></script>
   <script>
     const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    Promise.all([fetch('./data/national-pca-boundary-results.json').then(r=>r.json()),fetch('./data/national-pca2-boundary-results.json').then(r=>r.json())]).then(([a,b])=>{
-      const as=a.second_stage.park_scores,bs=b.second_stage.park_scores;document.getElementById('summary').innerHTML=`선택 기준 <strong>DANJI_TYPE=1</strong> · 국가산업단지 ${a.n_parks}곳<br>2015: PCA 투입 시설 ${a.n_active_facilities}종, 1단계 유형 ${a.groups.length}개 · 최신: PCA 투입 시설 ${b.n_active_facilities}종, 1단계 유형 ${b.groups.length}개<br>각 시기별 PCA를 국가산업단지 집합 안에서 따로 적합 · 경계 네트워크거리 20km`;
-      document.getElementById('summary').innerHTML+=`<br>&#xCD5C;&#xC2E0; POI &#xCD9C;&#xCC98;: <a href="https://download.geofabrik.de/asia/south-korea/">Geofabrik South Korea latest OSM extract</a> (${esc(b.source.osm_extract_date||'')}); © OpenStreetMap contributors, ODbL.`;
-      document.getElementById('reports').innerHTML=window.pcaReportHTML('2015 국가산업단지',a)+window.pcaReportHTML('최신 POI 국가산업단지',b);
-      const rows=window.pcaScoreRows(a,b,new Map(),false),filter=document.getElementById('exclude-after-2016-parks');
-      document.getElementById('diff-count').textContent=`${rows.length}곳 · 차이값 내림차순`;
-      const drawTable=()=>{let rank=0;document.getElementById('diff-body').innerHTML=rows.map(r=>{const listed=filter.checked&&window.after2016ParkIds.has(String(r.park_id));if(!listed)rank++;return `<tr class="${listed?'excluded-after-2016':''}"><td class="num">${listed?'&#8212;':rank}</td><td>${esc(r.name)}</td><td class="num">${r.old_score.toFixed(2)}</td><td class="num">${r.latest_score.toFixed(2)}</td><td class="num">${r.internal_2015.toLocaleString('ko-KR')} / ${r.internal_latest.toLocaleString('ko-KR')}</td><td class="num delta ${r.delta>0?'up':r.delta<0?'down':'flat'}">${r.delta>0?'+':''}${r.delta.toFixed(2)}</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">&#xBE44;&#xAD50; &#xACB0;&#xACFC;&#xAC00; &#xC5C6;&#xC2B5;&#xB2C8;&#xB2E4;.</td></tr>';};
-      filter.addEventListener('change',drawTable);drawTable();
-    }).catch(error=>{document.getElementById('summary').textContent='국가산업단지 분석 자료를 불러오지 못했습니다.';console.error(error)});
+    const fmt=n=>Number(n||0).toLocaleString('ko-KR');
+    const signedCount=n=>`${Number(n)>0?'+':''}${fmt(n)}`;
+    const signedScore=n=>`${Number(n)>0?'+':''}${Number(n).toFixed(2)}`;
+    const deltaClass=n=>Number(n)>0?'up':Number(n)<0?'down':'flat';
+    const dataUrl='./data/national-pca-shared-2024-2025-results.json';
+
+    function drawChangeTable(data){
+      const search=document.getElementById('year-change-search');
+      const sort=document.getElementById('year-change-sort');
+      const body=document.getElementById('year-change-body');
+      const count=document.getElementById('year-change-count');
+      const draw=()=>{
+        const query=search.value.trim().toLocaleLowerCase('ko-KR');
+        const key=sort.value;
+        const exclude=document.getElementById('exclude-after-2016').checked;
+        const rows=data.comparisons['2024-2025']
+          .filter(row=>!query||row.name.toLocaleLowerCase('ko-KR').includes(query))
+          .filter(row=>!exclude||!window.after2016ParkIds.has(String(row.park_id)))
+          .sort((a,b)=>key==='name'?a.name.localeCompare(b.name,'ko'):(b[key]-a[key])||a.name.localeCompare(b.name,'ko'));
+        count.textContent=`${fmt(rows.length)}곳 · ${key==='facility_delta'?'시설수 증감':key==='score_delta'?'PCA 점수 증감':'이름'} 기준`;
+        body.innerHTML=rows.map((row,index)=>`<tr>
+            <td class="num">${index+1}</td><td>${esc(row.name)}</td>
+            <td class="num">${Number(row.score_2024).toFixed(2)}</td><td class="num">${Number(row.score_2025).toFixed(2)}</td>
+            <td class="num delta ${deltaClass(row.score_delta)}">${signedScore(row.score_delta)}</td>
+            <td class="num">${fmt(row.facility_count_2024)}</td><td class="num">${fmt(row.facility_count_2025)}</td>
+            <td class="num delta ${deltaClass(row.facility_delta)}">${signedCount(row.facility_delta)}</td>
+            <td class="num">${fmt(row.internal_count_2024)} / ${fmt(row.internal_count_2025)}</td>
+          </tr>`).join('')||'<tr><td colspan="9" class="empty">검색 결과가 없습니다.</td></tr>';
+      };
+      search.addEventListener('input',draw);sort.addEventListener('change',draw);document.getElementById('exclude-after-2016').addEventListener('change',draw);draw();
+      return draw;
+    }
+
+    function drawBaselineTable(data){
+      const search=document.getElementById('baseline-search');
+      const body=document.getElementById('baseline-body');
+      const count=document.getElementById('baseline-count');
+      const draw=()=>{
+        const query=search.value.trim().toLocaleLowerCase('ko-KR');
+        const exclude=document.getElementById('exclude-after-2016').checked;
+        const rows=data.comparisons['2015-2025']
+          .filter(row=>!query||row.name.toLocaleLowerCase('ko-KR').includes(query))
+          .filter(row=>!exclude||!window.after2016ParkIds.has(String(row.park_id)));
+        count.textContent=`${fmt(rows.length)}곳 · 점수 증감 내림차순`;
+        body.innerHTML=rows.map((row,index)=>`<tr>
+          <td class="num">${index+1}</td><td>${esc(row.name)}</td>
+          <td class="num">${Number(row.score_2015).toFixed(2)}</td><td class="num">${Number(row.score_2025).toFixed(2)}</td>
+          <td class="num">${fmt(row.facility_count_2015)}</td><td class="num">${fmt(row.facility_count_2025)}</td>
+          <td class="num delta ${deltaClass(row.score_delta)}">${signedScore(row.score_delta)}</td>
+        </tr>`).join('')||'<tr><td colspan="7" class="empty">검색 결과가 없습니다.</td></tr>';
+      };
+      search.addEventListener('input',draw);document.getElementById('exclude-after-2016').addEventListener('change',draw);draw();
+      return draw;
+    }
+
+    const embeddedData=document.getElementById('embedded-pca-data');
+    const dataPromise=embeddedData?Promise.resolve(JSON.parse(embeddedData.textContent)):fetch(dataUrl).then(response=>{if(!response.ok)throw Error('PCA data request failed');return response.json()});
+    dataPromise.then(data=>{
+      const source=data.source;
+      const extract=year=>source.osm_extracts[String(year)]||{};
+      document.getElementById('summary').innerHTML=
+        `훈련 관측치 <strong>${fmt(data.n_training_observations)}개</strong> · 국가산업단지 ${fmt(data.n_parks)}곳 × 2024·2025년<br>
+        1단계 PCA 투입 시설 ${fmt(data.n_active_facilities)}종 · 통합 유형 ${fmt(data.groups.length)}개 · 2단계 PCA 점수 기준 공통 적용<br>
+        Geofabrik 스냅샷: <a href="${esc(extract(2024).url||'#')}">2024 ${esc(extract(2024).date||'')}</a> · <a href="${esc(extract(2025).url||'#')}">2025 ${esc(extract(2025).date||'')}</a> · 시설 거리 ${fmt(source.distance_m/1000)}km<br>
+        점수 기준: 2024·2025로 PCA 적합, 2015는 같은 기준에 투영 · ${esc(data.score_range[0].toFixed(4))}–${esc(data.score_range[1].toFixed(4))} composite를 0–100 정규화`;
+      document.getElementById('reports').innerHTML=window.pcaReportHTML('2024·2025 공통 모델',data);
+      drawChangeTable(data);drawBaselineTable(data);
+    }).catch(error=>{
+      document.getElementById('summary').textContent='공통 PCA 분석 자료를 불러오지 못했습니다.';
+      document.getElementById('reports').innerHTML='<div class="card loading">PCA 분석 자료를 불러오지 못했습니다.</div>';
+      console.error(error);
+    });
   </script>
 </body>
 </html>
