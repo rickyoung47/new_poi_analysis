@@ -95,7 +95,7 @@ python scripts\build_national_integrated_exterior_pca.py
 python scripts\build_national_integrated_exterior_share_page.py
 ```
 
-외부 전용 결과 JSON은 `dist/data/national-pca-integrated-exterior-2015-2024-results.json`, 단독 공유 파일은 `national-pca-2015-2024-exterior-share.html`에 생성됩니다. 비교표에는 제외된 내부 시설 총수를 참고 정보로만 표시합니다.
+외부 전용 결과 JSON은 `dist/data/national-pca-integrated-exterior-2015-2024-results.json`, 단독 공유 파일은 `national-pca-2015-2024-exterior-share.html`에 생성됩니다. 마지막 비교표에는 경계 외부 시설 수만 표시하고 내부 시설 수 필드는 포함하지 않습니다.
 
 ## 국가산업단지-연속수치 PCA
 

@@ -74,7 +74,6 @@ def _ranked_scores(
             "score": float(scores[index]),
             "pc1_score": float(pc1_scores[index]),
             "facility_count": int(counts[index].sum()),
-            "internal_facility_count": int(parks[park_id].get("internal_facility_count", 0)),
             "rank": 0,
             "year": year,
         }
@@ -104,8 +103,6 @@ def _comparison_rows(
                 f"facility_count_{left_year}": before["facility_count"],
                 f"facility_count_{right_year}": after["facility_count"],
                 "facility_delta": after["facility_count"] - before["facility_count"],
-                f"internal_count_{left_year}": before["internal_facility_count"],
-                f"internal_count_{right_year}": after["internal_facility_count"],
             }
         )
     rows.sort(key=lambda row: (-row[sort_key], row["name"], row["park_id"]))
