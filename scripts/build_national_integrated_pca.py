@@ -14,6 +14,7 @@ from build_pca2 import _pca, _stage_payload, _varimax  # noqa: E402
 DATA = ROOT / "dist" / "data"
 COUNTS_2015 = DATA / "pca-boundary-facility-counts.json"
 COUNTS_2024 = DATA / "national-pca-2024-boundary-facility-counts.json"
+INTERNAL_COUNTS = DATA / "national-pca-internal-facility-counts-2015-2024.json"
 OUTPUT = DATA / "national-pca-integrated-2015-2024-results.json"
 SCORE_YEARS = (2015, 2024)
 TRAINING_YEARS = (2015, 2024)
@@ -32,9 +33,21 @@ def _national_parks(raw: dict, expected_ids: list[str] | None = None) -> dict[st
     return parks
 
 
-def _counts(parks: dict[str, dict], park_ids: list[str], facility_ids: list[str]) -> np.ndarray:
+def _counts(
+    parks: dict[str, dict],
+    internal_parks: dict[str, dict],
+    park_ids: list[str],
+    facility_ids: list[str],
+) -> np.ndarray:
     return np.asarray(
-        [[parks[park_id]["counts"].get(facility_id, 0) for facility_id in facility_ids] for park_id in park_ids],
+        [
+            [
+                parks[park_id]["counts"].get(facility_id, 0)
+                + internal_parks[park_id]["counts"].get(facility_id, 0)
+                for facility_id in facility_ids
+            ]
+            for park_id in park_ids
+        ],
         dtype=float,
     )
 
@@ -49,6 +62,7 @@ def _ranked_scores(
     year: int,
     park_ids: list[str],
     parks: dict[str, dict],
+    internal_parks: dict[str, dict],
     counts: np.ndarray,
     scores: np.ndarray,
     pc1_scores: np.ndarray,
@@ -60,7 +74,7 @@ def _ranked_scores(
             "score": float(scores[index]),
             "pc1_score": float(pc1_scores[index]),
             "facility_count": int(counts[index].sum()),
-            "internal_facility_count": int(parks[park_id].get("internal_facility_count", 0)),
+            "internal_facility_count": int(internal_parks[park_id].get("total", 0)),
             "rank": 0,
             "year": year,
         }
@@ -101,17 +115,36 @@ def _comparison_rows(
 def build_result() -> dict:
     raw_2015 = json.loads(COUNTS_2015.read_text(encoding="utf-8"))
     raw_2024 = json.loads(COUNTS_2024.read_text(encoding="utf-8"))
+    raw_internal = json.loads(INTERNAL_COUNTS.read_text(encoding="utf-8"))
     facility_ids = [str(row["id"]) for row in raw_2024["facilities"]]
     facility_ids_2015 = [str(row["id"]) for row in raw_2015["facilities"]]
     if facility_ids != facility_ids_2015:
         raise ValueError("Facility identifiers differ between 2015 and 2024 count files")
+    if [str(value) for value in raw_internal.get("facility_ids", [])] != facility_ids:
+        raise ValueError("Interior facility categories differ from the 2015/2024 count files")
 
     national_2015 = _national_parks(raw_2015)
     park_ids = list(national_2015)
     national_2024 = _national_parks(raw_2024, park_ids)
+    internal_2015 = {str(key): value for key, value in raw_internal["parks"]["2015"].items()}
+    internal_2024 = {str(key): value for key, value in raw_internal["parks"]["2024"].items()}
+    if set(internal_2015) != set(park_ids) or set(internal_2024) != set(park_ids):
+        raise ValueError("Interior facility counts do not cover the same 65 national parks")
+    for year, park_source, internal_parks in (
+        ("2015", national_2015, internal_2015),
+        ("2024", national_2024, internal_2024),
+    ):
+        mismatches = [
+            park_id
+            for park_id in park_ids
+            if int(park_source[park_id].get("internal_facility_count", 0))
+            != int(internal_parks[park_id].get("total", 0))
+        ]
+        if mismatches:
+            raise ValueError(f"{year} interior facility totals do not match the boundary count file: {mismatches}")
     counts_by_year = {
-        "2015": _counts(national_2015, park_ids, facility_ids),
-        "2024": _counts(national_2024, park_ids, facility_ids),
+        "2015": _counts(national_2015, internal_2015, park_ids, facility_ids),
+        "2024": _counts(national_2024, internal_2024, park_ids, facility_ids),
     }
     train_counts = np.vstack([counts_by_year[str(year)] for year in TRAINING_YEARS])
 
@@ -285,6 +318,7 @@ def build_result() -> dict:
             year,
             park_ids,
             parks_by_year[str(year)],
+            internal_2015 if year == 2015 else internal_2024,
             counts_by_year[str(year)],
             normalized_by_year[year],
             projected_by_year[year][:, 0],
@@ -315,7 +349,12 @@ def build_result() -> dict:
             "distance_m": 20000,
             "score_model": "one two-stage PCA fitted to pooled 2015 and 2024 observations",
             "score_normalization": "one 0-100 min-max range across 2015 and 2024 projected scores",
-            "facility_count_metric": "sum of the 28 classified network-distance counts; 2015 uses the app existing POI data and 2024 uses the 2024-01-01 Geofabrik OSM extract",
+            "facility_count_metric": "sum of the 28 facility types after adding all classified points covered by the park polygon to the boundary-based 20km driving-network counts; points inside a park are counted even when outside the road-network catchment",
+            "interior_facility_counts": {
+                "source_file": "data/national-pca-internal-facility-counts-2015-2024.json (generated from the app's existing 2015 POIs and the exact 2024-01-01 Geofabrik OSM snapshot)",
+                "point_rule": raw_internal["source"].get("point_rule"),
+                "facility_taxonomy": raw_internal["source"].get("facility_taxonomy"),
+            },
         },
         "park_type_filter": "1",
         "n_parks": len(park_ids),

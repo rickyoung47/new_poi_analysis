@@ -75,20 +75,21 @@ py -3.11 scripts\build_national_share_page.py
 
 ## 통합 PCA (2015·2024)
 
-`national-integrated.html`은 앱의 기존 2015년 국가산단 POI 집계와 2024-01-01 Geofabrik OSM 집계를 합쳐 한 번의 공통 2단계 PCA를 수행합니다. 65개 산업단지의 두 연도, 총 130개 관측치로 1단계 시설 유형을 그룹화하고 2단계 통합 유형 PCA를 적합합니다. 두 연도의 점수는 같은 성분행렬과 함께 정규화한 0–100 범위를 사용합니다.
+`national-integrated.html`은 앱의 기존 2015년 국가산단 POI 집계와 2024-01-01 Geofabrik OSM 집계를 합쳐 한 번의 공통 2단계 PCA를 수행합니다. 65개 산업단지의 두 연도, 총 130개 관측치로 1단계 시설 유형을 그룹화하고 2단계 통합 유형 PCA를 적합합니다. 유형별 PCA와 비교 목록 시설 수에는 경계 기반 20km 도로망 집계에 산업단지 경계 내부의 분류 시설을 더해 포함합니다. 두 연도의 점수는 같은 성분행렬과 함께 정규화한 0–100 범위를 사용합니다.
 
-기존 집계 JSON으로 결과와 공유 파일을 다시 생성하려면 다음을 실행합니다.
+내부 시설 유형별 수를 다시 만들려면 같은 Geofabrik PBF 스냅샷 파일을 제공한 뒤 결과와 공유 파일을 순서대로 생성합니다.
 
 ```powershell
+python scripts\build_national_internal_facility_counts.py --osm-pbf "$env:TEMP\south-korea-240101.osm.pbf"
 python scripts\build_national_integrated_pca.py
 python scripts\build_national_integrated_share_page.py
 ```
 
-분석 결과는 `dist/data/national-pca-integrated-2015-2024-results.json`, 앱 페이지는 `national-integrated.html`, 자체 데이터와 스크립트를 포함한 공유 파일은 `national-pca-2015-2024-integrated-share.html`에 저장됩니다. 2015년 시설자료는 앱의 기존 기준자료이고, 2024년은 고정된 2024-01-01 OSM 스냅샷입니다. 출처별 자료 범위 차이를 고려해 점수는 공통 모델에서의 상대 지표로 해석합니다.
+내부 유형별 집계는 `dist/data/national-pca-internal-facility-counts-2015-2024.json`, 분석 결과는 `dist/data/national-pca-integrated-2015-2024-results.json`, 앱 페이지는 `national-integrated.html`, 자체 데이터를 포함한 공유 파일은 `national-pca-2015-2024-integrated-share.html`에 저장됩니다. 2015년 시설자료는 앱의 기존 기준자료이고, 2024년은 고정된 2024-01-01 OSM 스냅샷입니다. 출처별 자료 범위 차이를 고려해 점수는 공통 모델에서의 상대 지표로 해석합니다.
 
 ### 경계 내부 시설 제외 버전
 
-`national-integrated-exterior.html`은 유형별 PCA 입력을 만들기 전에 국가산단 경계 내부 POI를 제외한 점수 비교 페이지입니다. 기존 2015·2024 경계 집계 JSON은 유형별 `counts`에서 내부 POI를 이미 차감하고 `internal_facility_count`에 별도로 기록하므로, 이 버전은 그 외부 시설 전용 `counts`만 읽고 내부 총수는 어떤 PCA 행렬에도 넣지 않습니다. 따라서 이전 통합 PCA도 같은 경계 내부 제외 집계로 계산된 결과였으며, 두 페이지의 점수와 그룹은 동일합니다.
+`national-integrated-exterior.html`은 유형별 PCA 입력을 만들기 전에 국가산단 경계 내부 POI를 제외한 별도 비교 페이지입니다. 기존 2015·2024 경계 집계 JSON은 유형별 `counts`에서 내부 POI를 이미 차감하고 `internal_facility_count`에 별도로 기록하므로, 이 버전은 외부 시설 전용 `counts`만 사용합니다. 기본 `national-integrated.html`은 내부 시설을 유형별로 다시 합산해 PCA 입력과 점수 비교 시설 수에 포함합니다.
 
 ```powershell
 python scripts\build_national_integrated_exterior_pca.py
