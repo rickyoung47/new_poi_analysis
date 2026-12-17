@@ -16,7 +16,7 @@ import build_boundary_counts as boundary  # noqa: E402
 import build_national_osm_boundary_counts as osm_source  # noqa: E402
 import build_pca_counts as old_source  # noqa: E402
 
-COUNTS_2015 = ROOT / "dist" / "data" / "pca-boundary-facility-counts.json"
+COUNTS_2015 = ROOT / "dist" / "data" / "national-pca-2015-boundary-facility-counts.json"
 COUNTS_2024 = ROOT / "dist" / "data" / "national-pca-2024-boundary-facility-counts.json"
 OUTPUT = ROOT / "dist" / "data" / "national-pca-internal-facility-counts-2015-2024.json"
 PARK_PATH = ROOT / "data" / "DAM_DAN" / "DAM_DAN.shp"

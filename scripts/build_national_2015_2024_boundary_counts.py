@@ -20,7 +20,7 @@ OUTPUT_2024 = ROOT / "dist" / "data" / "national-pca-2024-boundary-facility-coun
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--osm-pbf", type=Path, required=True, help="Geofabrik South Korea 2024-01-01 OSM extract")
-    parser.add_argument("--source-url", default=osm_2024.OSM_URL)
+    parser.add_argument("--source-url", default="https://download.geofabrik.de/asia/south-korea-240101.osm.pbf")
     args = parser.parse_args()
     pbf = args.osm_pbf.expanduser().resolve()
     if not pbf.is_file():

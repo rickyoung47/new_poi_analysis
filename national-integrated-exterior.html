@@ -101,7 +101,7 @@
       </div>
     </section>
 
-    <p class="foot">2015 시설자료: 앱의 기존 `data/poi-osm/gis_osm_pois_free_1.shp` 기반 국가산단 집계. 2024 시설자료: <a href="https://download.geofabrik.de/asia/south-korea-240101.osm.pbf">Geofabrik 대한민국 OSM 스냅샷 (2024-01-01)</a>. © OpenStreetMap contributors, ODbL. 두 연도 모두 경계 내부 POI를 유형별 시설 수 집계에서 제외하고 PCA 입력을 만들었습니다. 비교표의 시설 수는 경계 외부 POI만 합산한 값입니다. 경계 100m 표본점과 차량 도로망 기준 20km를 적용했습니다. 학습 관측치는 국가산단 65곳 × 2개 연도이며 1단계 그룹화와 2단계 PCA에 같은 외부 시설 입력을 사용했습니다.</p>
+    <p class="foot">2015 시설자료: 앱의 기존 `data/poi-osm/gis_osm_pois_free_1.shp` 기반 국가산단 집계. 2024 시설자료: <a href="https://download.geofabrik.de/asia/south-korea-240101.osm.pbf">Geofabrik 대한민국 OSM 스냅샷 (2024-01-01)</a>. © OpenStreetMap contributors, ODbL. 두 연도 모두 경계 내부 POI를 유형별 시설 수 집계에서 제외하고 PCA 입력을 만들었습니다. 비교표의 시설 수는 경계 외부 POI만 합산한 값입니다. 경계 100m 표본점에서 OSM 제한속도를 우선 적용하고 도로 등급별 기본속도로 추정한 차량 주행시간 20분을 적용했습니다. 학습 관측치는 국가산단 65곳 × 2개 연도이며 1단계 그룹화와 2단계 PCA에 같은 외부 시설 입력을 사용했습니다. 실시간 교통정보는 반영하지 않았습니다.</p>
   </main>
 
   <script src="./analysis-report.js"></script>
@@ -145,7 +145,7 @@
       document.getElementById('summary').innerHTML=
         `학습 관측치 <strong>${fmt(data.n_training_observations)}개</strong> · 국가산업단지 ${fmt(data.n_parks)}곳 × 2015·2024년<br>
         경계 내부 시설은 PCA 전에 제외 · 외부 시설 ${fmt(data.n_active_facilities)}종 · 통합 유형 ${fmt(data.groups.length)}개<br>
-        자료: 2015 앱 기준 POI ${fmt(baseline.poi_rows)}건 · <a href="${esc(extract.url||'#')}">2024 OSM 스냅샷 ${esc(extract.date||'')}</a> · 시설 거리 ${fmt(source.distance_m/1000)}km<br>
+        자료: 2015 앱 기준 POI ${fmt(baseline.poi_rows)}건 · <a href="${esc(extract.url||'#')}">2024 OSM 스냅샷 ${esc(extract.date||'')}</a> · 추정 주행시간 ${fmt(source.travel_time_limit_seconds/60)}분<br>
         점수 기준: 2015·2024 통합 PCA · 공통 ${esc(data.score_range[0].toFixed(4))}–${esc(data.score_range[1].toFixed(4))} 범위를 0–100 정규화`;
       document.getElementById('reports').innerHTML=window.pcaReportHTML('2015·2024 경계 내부 제외 통합 모델',data);
       drawComparisonTable(data);

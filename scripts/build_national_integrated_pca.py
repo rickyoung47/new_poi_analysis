@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from build_pca2 import _pca, _stage_payload, _varimax  # noqa: E402
 
 DATA = ROOT / "dist" / "data"
-COUNTS_2015 = DATA / "pca-boundary-facility-counts.json"
+COUNTS_2015 = DATA / "national-pca-2015-boundary-facility-counts.json"
 COUNTS_2024 = DATA / "national-pca-2024-boundary-facility-counts.json"
 INTERNAL_COUNTS = DATA / "national-pca-internal-facility-counts-2015-2024.json"
 OUTPUT = DATA / "national-pca-integrated-2015-2024-results.json"
@@ -31,6 +31,15 @@ def _national_parks(raw: dict, expected_ids: list[str] | None = None) -> dict[st
     if expected_ids is not None and set(parks) != set(expected_ids):
         raise ValueError("The national industrial park IDs differ between source years")
     return parks
+
+
+def _require_20_minute_driving_model(raw: dict, year: str) -> None:
+    source = raw.get("source", {})
+    if int(source.get("travel_time_limit_seconds", 0)) != 1200:
+        raise ValueError(f"{year} counts must use the 20-minute travel-time threshold")
+    model = str(source.get("travel_time_model", "")).lower()
+    if "maxspeed" not in model or "road-class defaults" not in model:
+        raise ValueError(f"{year} counts must use OSM maxspeed and road-class default speeds")
 
 
 def _counts(
@@ -115,6 +124,8 @@ def _comparison_rows(
 def build_result() -> dict:
     raw_2015 = json.loads(COUNTS_2015.read_text(encoding="utf-8"))
     raw_2024 = json.loads(COUNTS_2024.read_text(encoding="utf-8"))
+    _require_20_minute_driving_model(raw_2015, "2015")
+    _require_20_minute_driving_model(raw_2024, "2024")
     raw_internal = json.loads(INTERNAL_COUNTS.read_text(encoding="utf-8"))
     facility_ids = [str(row["id"]) for row in raw_2024["facilities"]]
     facility_ids_2015 = [str(row["id"]) for row in raw_2015["facilities"]]
@@ -289,7 +300,7 @@ def build_result() -> dict:
                 "name": facility["name"],
                 "life_sphere": facility.get("life_sphere"),
                 "source_rows": combined_source_rows[facility["id"]],
-                "source_note": "App baseline 2015 POI and classified POI totals from the 2024-01-01 OSM extract",
+                "source_note": "2015 app POI and 2024-01-01 OSM POI; estimated vehicle driving time within 20 minutes",
                 "status": status,
                 "group": group,
                 "group_loading": group_loading,
@@ -346,10 +357,13 @@ def build_result() -> dict:
                     "md5": raw_2024["source"].get("osm_md5"),
                 },
             },
-            "distance_m": 20000,
+            "travel_time_limit_seconds": raw_2015["source"].get("travel_time_limit_seconds", 1200),
+            "travel_time_model": raw_2015["source"].get("travel_time_model"),
+            "distance_method": raw_2015["source"].get("distance_method"),
+            "boundary_sample_spacing_m": raw_2015["source"].get("boundary_sample_spacing_m", 100),
             "score_model": "one two-stage PCA fitted to pooled 2015 and 2024 observations",
             "score_normalization": "one 0-100 min-max range across 2015 and 2024 projected scores",
-            "facility_count_metric": "sum of the 28 facility types after adding all classified points covered by the park polygon to the boundary-based 20km driving-network counts; points inside a park are counted even when outside the road-network catchment",
+            "facility_count_metric": "sum of the 28 facility types after adding all classified points covered by the park polygon to the boundary-sample counts reachable within 20 minutes of estimated vehicle driving time; points inside a park are counted even when outside the road-network catchment",
             "interior_facility_counts": {
                 "source_file": "data/national-pca-internal-facility-counts-2015-2024.json (generated from the app's existing 2015 POIs and the exact 2024-01-01 Geofabrik OSM snapshot)",
                 "point_rule": raw_internal["source"].get("point_rule"),
