@@ -15,16 +15,15 @@ import numpy as np
 from pyrosm import OSM
 from scipy.spatial import cKDTree
 from shapely.geometry import Point
+from driving_time import TIME_LIMIT_SECONDS, assign_travel_times, connector_seconds
 
 ROOT = Path(__file__).resolve().parents[1]
 POI_PATH = ROOT / "data" / "poi-osm" / "gis_osm_pois_free_1.shp"
 PARK_PATH = ROOT / "data" / "DAM_DAN" / "DAM_DAN.shp"
 OUTPUT = ROOT / "dist" / "data" / "pca-facility-counts.json"
 PBF_URL = "https://download.geofabrik.de/asia/south-korea-latest.osm.pbf"
-DISTANCE_M = 20_000
-
-# These life-sphere labels are shown as source metadata. The original request
-# gives no numeric radius for them, so the existing 20 km network range remains.
+# Life-sphere labels are metadata; accessibility counts use the estimated
+# 20-minute driving-time threshold defined in driving_time.py.
 FACILITIES = [
     ("housing", "주거시설", "공동주택 및 기숙사", "중생활권"),
     ("bus_stop", "교통시설", "버스정류장", "근린생활권"),
@@ -168,12 +167,12 @@ def main() -> None:
         "--osm-pbf",
         type=Path,
         default=Path(tempfile.gettempdir()) / "south-korea-latest.osm.pbf",
-        help="Road-network PBF used by the existing 20 km drive-distance workflow",
+        help="Road-network PBF used to estimate driving time from OSM speed tags",
     )
     args = parser.parse_args()
     pbf = args.osm_pbf
     if not pbf.exists():
-        raise FileNotFoundError(f"Road-network PBF is required for 20 km network counts: {pbf}")
+        raise FileNotFoundError(f"Road-network PBF is required for estimated 20-minute counts: {pbf}")
 
     parks = gpd.read_file(PARK_PATH, encoding="cp949")
     parks["geometry"] = parks.geometry.make_valid().simplify(60, preserve_topology=True)
@@ -239,6 +238,7 @@ def main() -> None:
             graph = None
         else:
             graph = OSM.to_graph(nodes, edges, graph_type="networkx", network_type="driving", simplify=True, retain_all=True)
+            assign_travel_times(graph)
         del nodes, edges, osm
         gc.collect()
 
@@ -281,13 +281,13 @@ def main() -> None:
             reachable = nx.single_source_dijkstra_path_length(
                 graph,
                 start_nodes[i],
-                cutoff=max(0, DISTANCE_M - float(park_connector[i])),
-                weight="length",
+                cutoff=max(0, TIME_LIMIT_SECONDS - connector_seconds(park_connector[i])),
+                weight="travel_time",
             )
             facility_counts = {key: 0 for key in FACILITY_KEYS}
             for node, network_distance in reachable.items():
                 for poi_index in poi_indexes_by_node.get(node, []):
-                    if float(park_connector[i]) + network_distance + float(poi_connector[poi_index]) <= DISTANCE_M:
+                    if connector_seconds(park_connector[i]) + network_distance + connector_seconds(poi_connector[poi_index]) <= TIME_LIMIT_SECONDS:
                         facility_counts[poi_types[poi_index]] += 1
             pid = str(park["DAN_ID"])
             counts_by_park[pid] = facility_counts
@@ -336,11 +336,11 @@ def main() -> None:
             "poi_file": "data/poi-osm/gis_osm_pois_free_1.shp",
             "poi_rows": int(len(pois)),
             "poi_fields_used": ["fclass", "name", "geometry"],
-            "distance_m": DISTANCE_M,
-            "distance_method": "산업단지 대표점과 POI를 최근접 차량 도로 노드에 연결하고, 연결거리와 최단 도로망 거리의 합이 20km 이내인 POI 집계",
-            "road_network": "Geofabrik South Korea latest 차량 도로망 (거리 산정 전용; 기존 앱의 경로거리 방식과 동일)",
+            "travel_time_limit_seconds": TIME_LIMIT_SECONDS,
+            "distance_method": "대표점·POI 도로 연결구간은 30km/h, OSM maxspeed 우선 및 도로등급별 기본속도로 추정한 차량 주행시간 합계가 20분 이내인 POI 집계",
+            "road_network": "Geofabrik South Korea latest OSM driving network; estimated travel time, no live traffic",
             "poi_snapshot_rule": "주어진 POI Shapefile만 사용; 최신 POI를 PCA 시설자료로 사용하지 않음",
-            "life_sphere_rule": "생활권 표시는 요청 분류 메타데이터이며, 별도 수치 반경이 없어 집계거리를 바꾸지 않음",
+            "life_sphere_rule": "생활권 표시는 요청 분류 메타데이터이며, 차량 접근권은 추정 주행시간 20분으로 별도 적용",
         },
         "facilities": facility_definitions,
         "classified_source_rows": {key: int(source_rows_by_facility[key]) for key in FACILITY_KEYS},

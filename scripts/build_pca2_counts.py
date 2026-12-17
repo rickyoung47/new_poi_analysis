@@ -1,4 +1,4 @@
-"""Build latest-POI 20 km network counts for the second PCA page."""
+"""Build latest-POI estimated 20-minute driving-time counts for the second PCA page."""
 from __future__ import annotations
 
 import argparse
@@ -17,13 +17,13 @@ import pyogrio
 from pyrosm import OSM
 from scipy.spatial import cKDTree
 from shapely.geometry import Point
+from driving_time import TIME_LIMIT_SECONDS, assign_travel_times, connector_seconds
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_POI_ROOT = ROOT.parent / "zoning" / "indcluster data" / "POI"
 PARK_GEOJSON = ROOT / "dist" / "data" / "industrial-parks.geo.json"
 OUTPUT = ROOT / "dist" / "data" / "pca2-facility-counts.json"
 DEFAULT_PBF = Path.home() / "AppData" / "Local" / "Temp" / "south-korea-latest.osm.pbf"
-DISTANCE_M = 20_000
 
 # The source workbook TN_ASORTCL_v.1.4.xlsx maps poi_cl_dc to these labels.
 # Facility categories without a dedicated source class are matched only by
@@ -360,7 +360,7 @@ def main() -> None:
     groups = list(parks.groupby(["_grid_lon", "_grid_lat"], sort=False))
     print(
         f"Routing {int(pois.facility.notna().sum()):,} classified POIs to {len(parks):,} parks "
-        f"in {len(groups)} road windows (20 km)",
+        f"in {len(groups)} road windows (estimated driving time <= 20 minutes)",
         flush=True,
     )
 
@@ -398,6 +398,7 @@ def main() -> None:
             graph = None
         else:
             graph = OSM.to_graph(nodes, edges, graph_type="networkx", network_type="driving", simplify=True, retain_all=True)
+            assign_travel_times(graph)
         del nodes, edges, osm
         gc.collect()
 
@@ -432,7 +433,7 @@ def main() -> None:
         # This avoids rescanning every POI for every park during Dijkstra.
         offsets_by_node: dict[object, dict[int, list[float]]] = defaultdict(lambda: defaultdict(list))
         for offset, node, facility in zip(poi_connector, poi_nodes, poi_types):
-            offsets_by_node[node][FACILITY_INDEX[str(facility)]].append(float(offset))
+            offsets_by_node[node][FACILITY_INDEX[str(facility)]].append(connector_seconds(offset))
         offsets_by_node = {
             node: {category: np.sort(values) for category, values in per_category.items()}
             for node, per_category in offsets_by_node.items()
@@ -447,12 +448,12 @@ def main() -> None:
             reachable = nx.single_source_dijkstra_path_length(
                 graph,
                 start_nodes[i],
-                cutoff=max(0, DISTANCE_M - float(park_connector[i])),
-                weight="length",
+                cutoff=max(0, TIME_LIMIT_SECONDS - connector_seconds(park_connector[i])),
+                weight="travel_time",
             )
             facility_counts = {key: 0 for key in FACILITY_KEYS}
             for node, network_distance in reachable.items():
-                remaining = DISTANCE_M - float(park_connector[i]) - float(network_distance)
+                remaining = TIME_LIMIT_SECONDS - connector_seconds(park_connector[i]) - float(network_distance)
                 if remaining < 0:
                     continue
                 categories = offsets_by_node.get(node)
@@ -485,10 +486,10 @@ def main() -> None:
             "poi_selected_date_max": latest_observed,
             "selected_candidate_rows_unclassified": int(selected_unclassified),
             "duplicate_nf_id_rows_removed": int(duplicate_count),
-            "distance_m": DISTANCE_M,
-            "distance_method": "산업단지·POI 최근접 차량도로 노드 연결거리를 더하고 OSM 차량도로 최단경로가 20km 이내인 POI를 집계",
-            "road_network": "Geofabrik South Korea latest OSM driving network (거리 계산 전용)",
-            "life_sphere_rule": "생활권은 분류 메타데이터로 표시하며 수치 반경이 없어 20km 네트워크 집계거리는 변경하지 않음",
+            "travel_time_limit_seconds": TIME_LIMIT_SECONDS,
+            "distance_method": "대표점·POI 도로 연결구간은 30km/h, OSM maxspeed 우선 및 도로등급별 기본속도로 추정한 차량 주행시간 합계가 20분 이내인 POI 집계",
+            "road_network": "Geofabrik South Korea latest OSM driving network; estimated travel time, no live traffic",
+            "life_sphere_rule": "생활권은 분류 메타데이터로 표시하며 수치 기준은 차량 네트워크 추정시간 20분",
         },
         "facilities": facility_definitions,
         "classified_source_rows": facility_source_counts,

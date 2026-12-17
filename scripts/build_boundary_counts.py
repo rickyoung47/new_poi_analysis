@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import build_pca_counts as old_source  # noqa: E402
 import build_pca2_counts as latest_source  # noqa: E402
+from driving_time import TIME_LIMIT_SECONDS, assign_travel_times, connector_seconds  # noqa: E402
 
 PARK_PATH = ROOT / "data" / "DAM_DAN" / "DAM_DAN.shp"
 OLD_OUTPUT = ROOT / "dist" / "data" / "pca-boundary-facility-counts.json"
@@ -171,7 +172,7 @@ def _index_pois(local: gpd.GeoDataFrame, node_tree: cKDTree, node_ids: list, nod
     facility_indexes = np.asarray([FACILITY_INDEX[str(value)] for value in local.facility], dtype=np.int16)
     by_node: dict[object, dict[int, list[float]]] = defaultdict(lambda: defaultdict(list))
     for offset, node, facility_index in zip(connector, nodes, facility_indexes):
-        by_node[node][int(facility_index)].append(float(offset))
+        by_node[node][int(facility_index)].append(connector_seconds(offset))
     return (
         {
             node: {facility_index: np.sort(offsets) for facility_index, offsets in categories.items()}
@@ -181,7 +182,7 @@ def _index_pois(local: gpd.GeoDataFrame, node_tree: cKDTree, node_ids: list, nod
             "positions": local.index.to_numpy(dtype=np.int64),
             "nodes": nodes,
             "facility_indexes": facility_indexes,
-            "offsets": connector.astype(float),
+            "offsets": np.asarray([connector_seconds(value) for value in connector], dtype=float),
         },
     )
 
@@ -233,7 +234,7 @@ def _subtract_counts(total: dict[str, int], excluded: dict[str, int]) -> dict[st
 def _count_reachable(reachable: dict, indexed_pois: dict) -> dict[str, int]:
     counts = {key: 0 for key in FACILITY_KEYS}
     for node, network_distance in reachable.items():
-        remaining = DISTANCE_M - float(network_distance)
+        remaining = TIME_LIMIT_SECONDS - float(network_distance)
         if remaining < 0:
             continue
         categories = indexed_pois.get(node)
@@ -312,6 +313,7 @@ def _route_and_count(
             graph = None
         else:
             graph = OSM.to_graph(nodes, edges, graph_type="networkx", network_type="driving", simplify=True, retain_all=True)
+            assign_travel_times(graph)
         del nodes, edges, osm
         gc.collect()
         if graph is None or graph.number_of_nodes() == 0:
@@ -347,7 +349,7 @@ def _route_and_count(
         sample_parks = boundary_park_indexes[sample_positions]
         for park_index, node, connector in zip(sample_parks, boundary_nodes, boundary_connector):
             seed_map = seeds_by_park[int(park_index)]
-            seed_map[node] = min(seed_map.get(node, float("inf")), float(connector))
+            seed_map[node] = min(seed_map.get(node, float("inf")), connector_seconds(connector))
 
         for park_index, park in park_group.iterrows():
             seeds = seeds_by_park.get(int(park_index), {})
@@ -356,11 +358,11 @@ def _route_and_count(
                 source_node = ("__park_boundary_source__", str(park["DAN_ID"]))
                 graph.add_node(source_node)
                 for node, connector in seeds.items():
-                    if connector <= DISTANCE_M:
-                        graph.add_edge(source_node, node, length=float(connector))
+                    if connector <= TIME_LIMIT_SECONDS:
+                        graph.add_edge(source_node, node, travel_time=float(connector))
                 if graph.degree(source_node):
                     reachable = nx.single_source_dijkstra_path_length(
-                        graph, source_node, cutoff=DISTANCE_M, weight="length"
+                        graph, source_node, cutoff=TIME_LIMIT_SECONDS, weight="travel_time"
                     )
                     reachable.pop(source_node, None)
                 graph.remove_node(source_node)
@@ -402,15 +404,15 @@ def _write_counts(
             "poi_classification_workbook": source.get("poi_classification_workbook"),
             "poi_selected_date_min": source.get("poi_selected_date_min"),
             "poi_selected_date_max": source.get("poi_selected_date_max"),
-            "distance_m": DISTANCE_M,
+            "travel_time_limit_seconds": TIME_LIMIT_SECONDS,
             "distance_method": (
-                f"산업단지 전체 경계선을 {BOUNDARY_SAMPLE_M}m 간격으로 표본화하고 표본점마다 가장 가까운 차량도로 노드를 연결; "
-                "각 표본점의 연결거리와 도로망 최단거리, POI 연결거리 합이 20km 이내인 POI를 집계; "
+                f"산업단지 전체 경계선을 {BOUNDARY_SAMPLE_M}m 간격으로 표본화; 각 표본점과 POI의 도로 연결구간은 30km/h, "
+                "도로망은 OSM maxspeed 우선 및 도로등급별 기본속도로 추정한 주행시간을 합산해 20분 이내인 POI를 집계; "
                 "산업단지 경계 내부 POI는 해당 단지의 점수 집계에서 제외하고 내부 개수로 별도 기록"
             ),
             "boundary_sample_spacing_m": BOUNDARY_SAMPLE_M,
             "road_network": source.get(
-                "road_network", "Geofabrik South Korea latest OSM driving network (거리 계산 전용)"
+                "road_network", "Geofabrik South Korea latest OSM driving network; estimated travel time, no live traffic"
             ),
             "park_selection": "all parks; national parks are DANJI_TYPE=1",
             "facility_source_rows": source["facility_source_rows"],
